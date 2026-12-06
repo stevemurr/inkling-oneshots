@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#06080f" />
+  <title>Inkling Retro OS — One-Shot</title>
+  <meta name="description" content="A tiny retro desktop that runs in your browser — boot sequence, windowed apps, terminal, notes. No server, no accounts." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306080f'/%3E%3Crect x='10' y='18' width='44' height='30' rx='5' fill='none' stroke='%23e8edf7' stroke-width='3'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-family='monospace' font-size='14' fill='%2338bdf8'%3E▌%3C/text%3E%3Ccircle cx='32' cy='52' r='3' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="boot" class="boot" role="status" aria-label="Boot sequence">
+    <div class="boot-inner">
+      <pre id="boot-lines" class="boot-lines"></pre>
+      <p class="boot-hint">click or press any key to skip →</p>
+    </div>
+  </div>
+
+  <main class="screen">
+    <div id="desktop" class="desktop">
+      <div id="icons" class="icons" role="toolbar" aria-label="Applications"></div>
+      <div id="windows" class="windows" aria-label="Open windows"></div>
+    </div>
+
+    <footer class="taskbar">
+      <a class="task-brand" href="../" title="All demos">◈ Inkling OS</a>
+      <div id="task-apps" class="task-apps" role="toolbar" aria-label="Running apps"></div>
+      <div class="task-clock">
+        <span id="clock-date" class="clock-date">—</span>
+        <span id="clock-time" class="clock-time">--:--</span>
+      </div>
+    </footer>
+  </main>
+
+  <script src="src/engine.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
