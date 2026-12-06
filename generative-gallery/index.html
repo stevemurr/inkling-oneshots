@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Generative Gallery — One-Shot Tool</title>
+  <meta name="description" content="A tiny generative-art playground — same seed, same image." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Ccircle cx='20' cy='22' r='9' fill='%2338bdf8'/%3E%3Crect x='30' y='14' width='20' height='20' rx='3' fill='%23f59e0b'/%3E%3Cpath d='M10 44q11-10 22 0t22 0' fill='none' stroke='%23a78bfa' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="site-head">
+      <p class="kicker">One-shot tool · generative</p>
+      <h1>Generative <span>Gallery</span></h1>
+      <p class="tagline">Seeded procedural art — flow fields, noise landscapes and geometric compositions. Same seed, same image; no AI, no network.</p>
+    </header>
+
+    <section class="layout">
+      <aside class="panel card" aria-label="Controls">
+        <h2>Controls</h2>
+
+        <div class="group">
+          <span class="group-label">Mode</span>
+          <div class="segmented" id="mode-buttons">
+            <button class="seg active" data-mode="flow" aria-pressed="true">〰 Flow field</button>
+            <button class="seg" data-mode="landscape" aria-pressed="false">⛰ Noise landscape</button>
+            <button class="seg" data-mode="bauhaus" aria-pressed="false">◼ Bauhaus</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <span class="group-label">Palette</span>
+          <div id="palette-buttons" class="palette-list" role="group" aria-label="Palette"></div>
+        </div>
+
+        <div class="group">
+          <span class="group-label">Seed</span>
+          <div class="seed-row">
+            <input id="seed-input" type="text" maxlength="40" spellcheck="false" autocomplete="off" placeholder="type a seed…" aria-label="Seed text" />
+            <button id="randomize-btn" class="btn ghost-btn" title="Randomize seed" aria-label="Randomize seed">🎲</button>
+          </div>
+          <p class="hint">Change the seed (or roll the dice) to regenerate.</p>
+        </div>
+
+        <button id="download-btn" class="btn wide">⬇ Download PNG</button>
+      </aside>
+
+      <div class="stage">
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas id="canvas" width="840" height="630" aria-label="Generative art preview"></canvas>
+        </div>
+        <p class="seed-line">seed: <code id="seed-chip">—</code> · <span id="mode-chip">flow field</span></p>
+      </div>
+    </section>
+
+    <footer class="site-foot">
+      <p><a class="back-link" href="../">← All demos</a></p>
+      <p class="meta">Same seed always produces the same image · no model, no network</p>
+    </footer>
+  </main>
+
+  <script src="src/engine.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

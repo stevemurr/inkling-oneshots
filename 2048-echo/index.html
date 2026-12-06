@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>2048 Echo — One-Shot Game</title>
+  <meta name="description" content="2048 with a stacking-complications twist: Echo ghost tiles, board rotation and frozen cells." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Crect x='8' y='8' width='22' height='22' rx='5' fill='%23f4d8b8'/%3E%3Crect x='34' y='8' width='22' height='22' rx='5' fill='%23e08250'/%3E%3Crect x='8' y='34' width='22' height='22' rx='5' fill='%23e08250'/%3E%3Crect x='34' y='34' width='22' height='22' rx='5' fill='%23fde68a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="site-head">
+      <p class="kicker">One-shot game</p>
+      <h1>2048 <span>Echo</span></h1>
+      <p class="tagline">Every milestone adds a complication. Rules never go away — just like Tic-Tac-Forever.</p>
+    </header>
+
+    <section class="layout">
+      <div class="stage">
+        <div class="status-strip">
+          <span class="chip chip-level" id="level-chip">Level 1</span>
+          <span class="chip chip-moves" id="moves-chip">0 moves</span>
+        </div>
+
+        <div id="board" class="board" role="grid" aria-label="2048 board"></div>
+
+        <div class="arrows" aria-label="Move controls">
+          <button class="arrow" data-dir="up" aria-label="Move up">▲</button>
+          <button class="arrow" data-dir="left" aria-label="Move left">◀</button>
+          <button class="arrow" data-dir="down" aria-label="Move down">▼</button>
+          <button class="arrow" data-dir="right" aria-label="Move right">▶</button>
+        </div>
+      </div>
+
+      <aside class="side" aria-label="Game information">
+        <div class="card stats-card">
+          <div class="stat"><span class="stat-label">Score</span><strong id="score">0</strong></div>
+          <div class="stat"><span class="stat-label">Best</span><strong id="best">0</strong></div>
+          <button id="new-game" class="btn">New game</button>
+        </div>
+
+        <div class="card rules-card">
+          <h2>Active rules</h2>
+          <ul id="rules-list"></ul>
+        </div>
+
+        <div class="card hint-card">
+          <h2>How it works</h2>
+          <p>Use the arrow keys (or the buttons) to slide tiles. Equal tiles merge. Reach each milestone and the rules stack — echo ghosts, rotation, frozen cells.</p>
+        </div>
+      </aside>
+    </section>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <div id="overlay" class="overlay hidden" role="dialog" aria-label="Game status">
+      <div class="overlay-card">
+        <h2 id="overlay-title">Game over</h2>
+        <p id="overlay-body"></p>
+        <div class="overlay-actions">
+          <button id="overlay-primary" class="btn">New game</button>
+          <button id="overlay-secondary" class="btn ghost-btn hidden">Keep playing</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-foot">
+      <p><a class="back-link" href="../">← All demos</a></p>
+      <p class="meta">Classic 2048 · every milestone stacks a rule · no backend, no network</p>
+    </footer>
+  </main>
+
+  <script src="src/engine.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Pixel Art Editor — One-Shot Tool</title>
+  <meta name="description" content="A tiny pixel-art editor. Draw, fill, erase, undo and export as PNG — entirely in your browser." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Crect x='8' y='8' width='14' height='14' fill='%2338bdf8'/%3E%3Crect x='26' y='8' width='14' height='14' fill='%23f87171'/%3E%3Crect x='44' y='8' width='14' height='14' fill='%23fde047'/%3E%3Crect x='8' y='26' width='14' height='14' fill='%234ade80'/%3E%3Crect x='26' y='26' width='14' height='14' fill='%238b5cf6'/%3E%3Crect x='44' y='26' width='14' height='14' fill='%23fb7185'/%3E%3Crect x='8' y='44' width='14' height='14' fill='%23fb923c'/%3E%3Crect x='26' y='44' width='14' height='14' fill='%2322d3ee'/%3E%3Crect x='44' y='44' width='14' height='14' fill='%23c084fc'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="site-head">
+      <p class="kicker">One-shot tool</p>
+      <h1>Pixel Art <span>Editor</span></h1>
+      <p class="tagline">Draw pixel-perfect art on a tiny grid, then export a crisp PNG. Everything stays in your browser.</p>
+    </header>
+
+    <section class="layout">
+      <aside class="panel card" aria-label="Tools">
+        <h2>Tools</h2>
+
+        <div class="group">
+          <span class="group-label">Mode</span>
+          <div class="segmented" id="mode-buttons">
+            <button class="seg active" data-mode="draw" aria-pressed="true">🖌 Draw</button>
+            <button class="seg" data-mode="fill" aria-pressed="false">🪣 Fill</button>
+            <button class="seg" data-mode="erase" aria-pressed="false">🧽 Erase</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <span class="group-label">Brush size <em>(draw / erase)</em></span>
+          <div class="segmented" id="brush-buttons">
+            <button class="seg active" data-brush="1" aria-pressed="true">1×1</button>
+            <button class="seg" data-brush="2" aria-pressed="false">2×2</button>
+            <button class="seg" data-brush="4" aria-pressed="false">4×4</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <span class="group-label">Canvas size</span>
+          <select id="size-select" class="select" aria-label="Canvas size">
+            <option value="16">16 × 16</option>
+            <option value="32" selected>32 × 32</option>
+            <option value="64">64 × 64</option>
+          </select>
+        </div>
+
+        <button id="grid-toggle" class="btn ghost-btn" aria-pressed="true">Grid: on</button>
+
+        <div class="actions">
+          <button id="clear-btn" class="btn ghost-btn">Clear</button>
+          <button id="export-btn" class="btn">Export PNG</button>
+        </div>
+
+        <p class="hint">Tip: <kbd>D</kbd> draw · <kbd>F</kbd> fill · <kbd>E</kbd> erase · <kbd>G</kbd> grid · <kbd>Ctrl/⌘ Z</kbd> undo</p>
+      </aside>
+
+      <div class="stage">
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas id="canvas" width="512" height="512" aria-label="Pixel art canvas"></canvas>
+          <div id="brush-preview" class="brush-preview hidden" aria-hidden="true"></div>
+        </div>
+        <div class="stage-foot"><span id="hover-info">Hover the canvas to inspect a cell</span></div>
+      </div>
+    </section>
+
+    <section class="palette-card card">
+      <h2>Palette <span class="hint-inline">(click to select)</span></h2>
+      <div id="palette" class="palette" role="group" aria-label="Color palette"></div>
+    </section>
+
+    <footer class="site-foot">
+      <p><a class="back-link" href="../">← All demos</a></p>
+      <p class="meta">Pixel grid · undo · PNG export · autosaved locally</p>
+    </footer>
+  </main>
+
+  <script src="src/app.js"></script>
+</body>
+</html>

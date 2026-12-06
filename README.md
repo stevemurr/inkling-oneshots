@@ -11,6 +11,10 @@ backend, no accounts, all client-side. Hosted on GitHub Pages.
 | ---- | ----- | ----- |
 | [Tic-Tac-Forever](tic-tac-forever/) | Vanilla JS | Tic-tac-toe where every draw grows the board + stacks a complication. |
 | [Tetris — Neon Clone](tetris-clone/) | Vanilla JS/Canvas | Dependency-free neon Tetris (hold, ghost, next queue, high score). |
+| [2048 Echo](2048-echo/) | Vanilla JS | 2048 where every milestone adds a complication: echo ghosts, board rotation, frozen cells. |
+| [Pixel Art Editor](pixel-art-editor/) | Vanilla JS/Canvas | Draw pixel art on a tiny grid — draw, fill, erase, undo — export a crisp PNG. |
+| [Habit Tracker](habit-tracker/) | Vanilla JS | 16-week heatmap per habit with current streak, totals and today marking. |
+| [Generative Gallery](generative-gallery/) | Vanilla JS/Canvas | Seeded procedural art — flow fields, noise landscapes, bauhaus compositions. |
 | [CineForge (Video Editor)](video-editor/) | React + Vite | Multi-track video editor — timeline, preview, WebM export. |
 | [Notion Clone](notion-clone/) | React + Vite | Local-first block-based workspace with slash commands + Markdown export. |
 | [Comfy Clone](comfy-clone/) | React + Vite + React Flow | Node-based ComfyUI-style image/video generation (deterministic mock runner). |
@@ -27,5 +31,6 @@ Everything is static — no server required.
   polished; the rest is a snapshot of the build at the time).
 - Source for the full projects (with tests and dev tooling) lives in the parent projects in
   `stevemurr/`; this repo is the hosted mirror.
-- `tic-tac-forever/` and `tetris-clone/` are deployed as-is (no build step); the Vite apps are
+- All six vanilla-JS demos (`tic-tac-forever`, `tetris-clone`, `2048-echo`, `pixel-art-editor`,
+  `habit-tracker`, `generative-gallery`) are deployed as-is (no build step); the Vite apps are
   rebuilt with `vite build --base=./` and their `dist/` output copied in.
