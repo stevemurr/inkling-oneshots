@@ -559,25 +559,27 @@
       forward: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="M6 3 L11 8 L6 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
       reload: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="M13 8 A5 5 0 1 1 8 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13 1.5 L13 4.5 L10 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
       home: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="M2 7 L8 2 L14 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 6.5 V13 H11.5 V6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      external: '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true"><path d="M8 2 H13 V7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 2 L7 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 10 V12.5 A1.5 1.5 0 0 1 10.5 14 H3.5 A1.5 1.5 0 0 1 2 12.5 V5.5 A1.5 1.5 0 0 1 3.5 4 H6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     };
 
     const toolbar = document.createElement('div');
     toolbar.className = 'browser-toolbar';
 
-    function navButton(icon, label) {
+    function navButton(icon, label, title) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'browser-nav-btn';
       btn.innerHTML = icons[icon];
-      btn.setAttribute('aria-label', label);
-      btn.setAttribute('title', label);
+      btn.setAttribute('aria-label', title || label);
+      btn.setAttribute('title', title || label);
       return btn;
     }
 
-    const backBtn = navButton('back', 'Back');
-    const forwardBtn = navButton('forward', 'Forward');
-    const reloadBtn = navButton('reload', 'Reload');
-    const homeBtn = navButton('home', 'Home — all demos');
+    const backBtn = navButton('back', 'Back', 'Back');
+    const forwardBtn = navButton('forward', 'Forward', 'Forward');
+    const reloadBtn = navButton('reload', 'Reload', 'Reload');
+    const homeBtn = navButton('home', 'Home — all demos', 'Home — all demos');
+    const openBtn = navButton('external', 'Open in new tab', 'Open in new tab');
 
     const address = document.createElement('input');
     address.className = 'browser-address-input';
@@ -597,6 +599,7 @@
     toolbar.appendChild(reloadBtn);
     toolbar.appendChild(homeBtn);
     toolbar.appendChild(addressWrap);
+    toolbar.appendChild(openBtn);
 
     const frame = document.createElement('iframe');
     frame.className = 'browser-frame';
@@ -623,18 +626,40 @@
       forwardBtn.disabled = historyIndex >= urls.length - 1;
       status.textContent = (opts && opts.status) || 'Ready';
     }
+    // Full navigation: push the URL into our own history stack and load it.
     function navigate(url, opts) {
-      if (!url) return;
-      const resolved = String(url).trim();
+      const resolved = String(url || '').trim();
       if (!resolved) return;
-      const isSame = resolved === currentUrl() && !(opts && opts.reload);
-      if (!isSame) {
-        urls.splice(historyIndex + 1);
-        urls.push(resolved);
-        historyIndex = urls.length - 1;
+      if (!(opts && opts.reload) && resolved === currentUrl()) {
+        // Same URL — reload the frame only.
+        syncChrome(resolved, { status: 'Loading…' });
+        frame.src = resolved;
+        return;
       }
+      urls.splice(historyIndex + 1);
+      urls.push(resolved);
+      historyIndex = urls.length - 1;
       syncChrome(resolved, { status: 'Loading…' });
       frame.src = resolved;
+    }
+    function loadUrl(url, opts) {
+      const trimmed = String(url || '').trim();
+      if (!trimmed) return;
+      syncChrome(trimmed, { status: 'Loading…' });
+      frame.src = trimmed;
+    }
+    function goBack() {
+      if (historyIndex <= 0) return;
+      historyIndex -= 1;
+      loadUrl(urls[historyIndex]);
+    }
+    function goForward() {
+      if (historyIndex >= urls.length - 1) return;
+      historyIndex += 1;
+      loadUrl(urls[historyIndex]);
+    }
+    function reloadFrame() {
+      loadUrl(currentUrl());
     }
     function navigateHome() {
       navigate(HOME, { reload: true });
@@ -645,27 +670,27 @@
       if (s === '../' || s === './' || s === '/') return HOME;
       if (/^[a-z][a-z0-9+.-]{0,31}:/i.test(s)) return s;   // has a scheme
       if (/^(https?:)?\/\//i.test(s)) return /^https?:/i.test(s) ? s : 'https:' + s;
+      if (/\s/.test(s) || s.indexOf('.') === -1) return 'https://www.google.com/search?q=' + encodeURIComponent(s);
       return 'https://' + s;
     }
+    function openInNewTab() {
+      const url = currentUrl();
+      if (!url) return;
+      const target = (url === HOME) ? url : (url.indexOf('://') === -1 ? new URL(url, location.href).href : url);
+      window.open(target, '_blank', 'noopener');
+    }
+    frame.addEventListener('load', () => {
+      status.textContent = 'Ready';
+    });
+    frame.addEventListener('error', () => {
+      status.textContent = 'Couldn’t load — open it in a new tab';
+    });
 
-    frame.addEventListener('load', () => { status.textContent = 'Ready'; });
-
-    backBtn.addEventListener('click', () => {
-      if (historyIndex > 0) {
-        historyIndex -= 1;
-        navigate(urls[historyIndex]);
-      }
-    });
-    forwardBtn.addEventListener('click', () => {
-      if (historyIndex < urls.length - 1) {
-        historyIndex += 1;
-        navigate(urls[historyIndex]);
-      }
-    });
-    reloadBtn.addEventListener('click', () => {
-      frame.contentWindow && frame.contentWindow.location && frame.contentWindow.location.reload();
-    });
+    backBtn.addEventListener('click', goBack);
+    forwardBtn.addEventListener('click', goForward);
+    reloadBtn.addEventListener('click', reloadFrame);
     homeBtn.addEventListener('click', navigateHome);
+    openBtn.addEventListener('click', openInNewTab);
     address.addEventListener('focus', () => address.select());
     address.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
