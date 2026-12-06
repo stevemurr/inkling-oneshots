@@ -39,8 +39,13 @@
   function clampY(y, maxH) {
     return Math.max(0, Math.min(y, Math.max(0, maxH - 40)));
   }
+  function dockClearance() {
+    const rect = desktopEl.getBoundingClientRect();
+    const dockRect = dockEl.getBoundingClientRect();
+    return Math.max(0, Math.round(rect.bottom - dockRect.top) + 8);
+  }
   function desktopSize() {
-    return { w: desktopEl.clientWidth, h: desktopEl.clientHeight };
+    return { w: desktopEl.clientWidth, h: Math.max(140, desktopEl.clientHeight - dockClearance()) };
   }
   function currentTopmost() {
     let top = null;
@@ -160,8 +165,8 @@
       el.classList.add('maximized');
       el.style.left = '0px';
       el.style.top = '0px';
-      el.style.width = '100%';
-      el.style.height = '100%';
+      el.style.width = desktopEl.clientWidth + 'px';
+      el.style.height = desktopSize().h + 'px';
       return;
     }
     el.classList.remove('maximized');
@@ -182,7 +187,7 @@
     wrap.className = 'about-body';
     wrap.innerHTML =
       '<div class="about-mark-row"><span class="about-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#os-mark"/></svg></span>' +
-      '<div><h2>Inkling OS</h2><p class="about-ver">Version 1.0 · One-shot desktop</p></div></div>' +
+      '<div><h2>Inkling OS</h2><p class="about-ver">Version 1.0 · Browser desktop</p></div></div>' +
       '<p class="about-desc">Every demo in this repo runs as an app inside this desktop — no servers, no accounts, everything local, everything instant.</p>' +
       '<div class="about-grid">' +
       '<div class="about-card"><h3>Shortcuts</h3>' +
@@ -198,7 +203,7 @@
       '<li><span class="about-tip">Green zooms · gold minimizes · red closes</span></li>' +
       '</ul></div>' +
       '</div>' +
-      '<div class="about-apps"><span class="about-apps-count">' + engine.APPS.length + ' demos + Files &amp; Terminal</span><span class="about-apps-note">' + engine.APPS.map(a => a.title).join(' · ') + '</span></div>' +
+      '<div class="about-apps"><span class="about-apps-count">' + engine.APPS.length + ' demos + Files, Terminal &amp; Browser</span><span class="about-apps-note">' + engine.APPS.map(a => a.title).join(' · ') + '</span></div>' +
       '<footer class="about-foot"><a href="../" class="about-link">← All demos</a><span class="about-src-note">Built with HTML, CSS &amp; JS</span></footer>';
     return wrap;
   }
@@ -300,7 +305,7 @@
     toolbar.className = 'files-toolbar';
     const toolbarTitle = document.createElement('span');
     toolbarTitle.className = 'files-toolbar-title';
-    toolbarTitle.textContent = 'repo — inkling-oneshots';
+    toolbarTitle.textContent = 'repo';
     const toolbarHint = document.createElement('span');
     toolbarHint.className = 'files-toolbar-hint';
     toolbarHint.textContent = 'click a file to preview · ▶ runs the app';
@@ -449,26 +454,89 @@
   function buildTerminalBody() {
     const wrap = document.createElement('div');
     wrap.className = 'term-body';
-    const status = document.createElement('div');
-    status.className = 'term-loading';
-    status.textContent = 'Booting shell…';
-    wrap.appendChild(status);
 
-    loadWanix().then(() => {
-      const loading = wrap.querySelector('.term-loading');
-      if (loading) loading.remove();
-      const term = document.createElement('wanix-term');
-      const bind = document.createElement('wanix-bind');
-      bind.setAttribute('dst', 'rc.wasm');
-      bind.setAttribute('type', 'file');
-      bind.setAttribute('src', 'vendor/rc.wasm');
+    function mountShell(rootSrc, opts) {
+      wrap.innerHTML = '';
+      const status = document.createElement('div');
+      status.className = 'term-loading';
+      status.textContent = opts && opts.note ? opts.note : 'Booting shell…';
+      wrap.appendChild(status);
+
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        if (status.parentNode) status.remove();
+        if (note && !note.parentNode) wrap.appendChild(note);
+      };
+      const fail = () => {
+        if (settled) return;
+        settled = true;
+        if (opts && opts.onError) opts.onError();
+      };
+
+      const note = document.createElement('div');
+      note.className = 'term-note';
+      note.textContent = 'Shell ready — relative paths only; file writes aren’t supported by this shell runtime.';
+
+      const ns = document.createElement('wanix-namespace');
+      ns.setAttribute('id', 'shell-ns');
+
+      const bindRoot = document.createElement('wanix-bind');
+      bindRoot.setAttribute('dst', '.');
+      bindRoot.setAttribute('src', rootSrc);
+
+      const bindTask = document.createElement('wanix-bind');
+      bindTask.setAttribute('dst', 'task');
+      bindTask.setAttribute('src', '#task');
+
+      const bindTerm = document.createElement('wanix-bind');
+      bindTerm.setAttribute('dst', 'term');
+      bindTerm.setAttribute('src', '#term');
+
+      const bindWeb = document.createElement('wanix-bind');
+      bindWeb.setAttribute('dst', 'web');
+      bindWeb.setAttribute('src', '#web');
+
+      const bindJs = document.createElement('wanix-bind');
+      bindJs.setAttribute('dst', 'js');
+      bindJs.setAttribute('src', '#js');
+
+      const bindShell = document.createElement('wanix-bind');
+      bindShell.setAttribute('dst', 'rc.wasm');
+      bindShell.setAttribute('type', 'file');
+      bindShell.setAttribute('src', 'vendor/rc.wasm');
+
       const task = document.createElement('wanix-task');
+      task.setAttribute('id', 'shell');
       task.setAttribute('cmd', 'rc.wasm');
       task.setAttribute('term', '');
       task.setAttribute('start', '');
-      term.appendChild(bind);
-      term.appendChild(task);
-      wrap.appendChild(term);
+
+      const term = document.createElement('wanix-term');
+      term.setAttribute('path', '#task/shell/term');
+      term.setAttribute('font-size', '13');
+
+      ns.appendChild(bindRoot);
+      ns.appendChild(bindTask);
+      ns.appendChild(bindTerm);
+      ns.appendChild(bindWeb);
+      ns.appendChild(bindJs);
+      ns.appendChild(bindShell);
+      ns.appendChild(task);
+      ns.appendChild(term);
+      wrap.appendChild(ns);
+
+      ns.addEventListener('ready', finish, { once: true });
+      ns.addEventListener('error', fail, { once: true });
+      // Watchdog: if the shell never comes up, fall back so the user is not stuck.
+      setTimeout(fail, 16000);
+    }
+
+    loadWanix().then(() => {
+      mountShell('#web/opfs', { note: 'Booting shell…', onError: () => {
+        mountShell('#ramfs/new', { note: 'OPFS unavailable — using in-memory shell…' });
+      } });
     }).catch((err) => {
       wrap.innerHTML = '';
       const errEl = document.createElement('div');
@@ -480,9 +548,145 @@
     return wrap;
   }
 
+  /* ---------------- system windows: Browser ---------------- */
+  function buildBrowserBody() {
+    const wrap = document.createElement('div');
+    wrap.className = 'browser-body';
+
+    const HOME = '../';
+    const icons = {
+      back: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="M10 3 L5 8 L10 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      forward: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="M6 3 L11 8 L6 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      reload: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="M13 8 A5 5 0 1 1 8 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13 1.5 L13 4.5 L10 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      home: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="M2 7 L8 2 L14 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 6.5 V13 H11.5 V6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    };
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'browser-toolbar';
+
+    function navButton(icon, label) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'browser-nav-btn';
+      btn.innerHTML = icons[icon];
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+      return btn;
+    }
+
+    const backBtn = navButton('back', 'Back');
+    const forwardBtn = navButton('forward', 'Forward');
+    const reloadBtn = navButton('reload', 'Reload');
+    const homeBtn = navButton('home', 'Home — all demos');
+
+    const address = document.createElement('input');
+    address.className = 'browser-address-input';
+    address.type = 'text';
+    address.placeholder = 'Search or enter a URL';
+    address.spellcheck = false;
+    address.autocomplete = 'off';
+    address.setAttribute('aria-label', 'Address bar');
+    address.value = HOME;
+
+    const addressWrap = document.createElement('div');
+    addressWrap.className = 'browser-address';
+    addressWrap.appendChild(address);
+
+    toolbar.appendChild(backBtn);
+    toolbar.appendChild(forwardBtn);
+    toolbar.appendChild(reloadBtn);
+    toolbar.appendChild(homeBtn);
+    toolbar.appendChild(addressWrap);
+
+    const frame = document.createElement('iframe');
+    frame.className = 'browser-frame';
+    frame.setAttribute('title', 'Web browser');
+    frame.setAttribute('loading', 'eager');
+
+    const status = document.createElement('div');
+    status.className = 'browser-status';
+    status.textContent = 'Ready';
+
+    wrap.appendChild(toolbar);
+    wrap.appendChild(frame);
+    wrap.appendChild(status);
+
+    const urls = [HOME];
+    let historyIndex = 0;
+
+    function currentUrl() {
+      return urls[historyIndex];
+    }
+    function syncChrome(url, opts) {
+      address.value = url;
+      backBtn.disabled = historyIndex <= 0;
+      forwardBtn.disabled = historyIndex >= urls.length - 1;
+      status.textContent = (opts && opts.status) || 'Ready';
+    }
+    function navigate(url, opts) {
+      if (!url) return;
+      const resolved = String(url).trim();
+      if (!resolved) return;
+      const isSame = resolved === currentUrl() && !(opts && opts.reload);
+      if (!isSame) {
+        urls.splice(historyIndex + 1);
+        urls.push(resolved);
+        historyIndex = urls.length - 1;
+      }
+      syncChrome(resolved, { status: 'Loading…' });
+      frame.src = resolved;
+    }
+    function navigateHome() {
+      navigate(HOME, { reload: true });
+    }
+    function normalizeInput(input) {
+      const s = String(input || '').trim();
+      if (!s) return null;
+      if (s === '../' || s === './' || s === '/') return HOME;
+      if (/^[a-z][a-z0-9+.-]{0,31}:/i.test(s)) return s;   // has a scheme
+      if (/^(https?:)?\/\//i.test(s)) return /^https?:/i.test(s) ? s : 'https:' + s;
+      return 'https://' + s;
+    }
+
+    frame.addEventListener('load', () => { status.textContent = 'Ready'; });
+
+    backBtn.addEventListener('click', () => {
+      if (historyIndex > 0) {
+        historyIndex -= 1;
+        navigate(urls[historyIndex]);
+      }
+    });
+    forwardBtn.addEventListener('click', () => {
+      if (historyIndex < urls.length - 1) {
+        historyIndex += 1;
+        navigate(urls[historyIndex]);
+      }
+    });
+    reloadBtn.addEventListener('click', () => {
+      frame.contentWindow && frame.contentWindow.location && frame.contentWindow.location.reload();
+    });
+    homeBtn.addEventListener('click', navigateHome);
+    address.addEventListener('focus', () => address.select());
+    address.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const target = normalizeInput(address.value);
+        if (target) navigate(target);
+        address.blur();
+      } else if (e.key === 'Escape') {
+        address.blur();
+      }
+    });
+
+    syncChrome(HOME, { status: 'Ready' });
+    frame.src = HOME;
+    return wrap;
+  }
+
   function buildSystemBody(app) {
     if (app.id === 'files') return buildFilesBody();
     if (app.id === 'terminal') return buildTerminalBody();
+    if (app.id === 'browser') return buildBrowserBody();
     return buildAboutBody();
   }
 

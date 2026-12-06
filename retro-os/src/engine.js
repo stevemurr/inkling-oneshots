@@ -24,8 +24,8 @@
   ];
 
   const DEFAULT_FILES = {
-    'readme.txt': 'Welcome to Inkling Retro OS.\n\nThis is a one-shot desktop built entirely in your browser. Try the Terminal app and type "help".',
-    'about.txt': 'Inkling Retro OS v1.1\nA local-first desktop UI, built one-shot-by-one-shot.\nNo server, no accounts — everything lives in this page.',
+    'readme.txt': 'Welcome to Inkling Retro OS.\n\nThis is a tiny desktop built entirely in your browser. Try the Terminal app and type "help".',
+    'about.txt': 'Inkling Retro OS v1.1\nA local-first desktop UI, built entirely in your browser.\nNo server, no accounts — everything lives in this page.',
     'todo.txt': '[ ] Learn the desktop keyboard shortcuts\n[ ] Type "neofetch" in the terminal\n[x] Ship a retro OS in a browser',
   };
 
@@ -86,7 +86,7 @@
       'guest@retro-os',
       '--------------',
       'OS:     Inkling Retro OS',
-      'Kernel: 1.0-oneshot',
+      'Kernel: 1.0',
       'Shell:  ksh-v2',
       'Memory: 640K (simulated)',
       'Date:   ' + (clock && clock.friendly ? clock.friendly : 'n/a'),

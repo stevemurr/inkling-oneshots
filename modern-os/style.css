@@ -98,13 +98,17 @@ button { font-family: inherit; }
 .screen { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 
 .menubar {
-  flex: 0 0 42px;
+  flex: 0 0 auto;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 0 12px;
-  background: rgba(11, 16, 32, 0.62);
+  margin: 12px 16px 0;
+  min-height: 48px;
+  padding: 0 10px 0 8px;
+  background: rgba(13, 19, 38, 0.72);
   backdrop-filter: blur(24px) saturate(150%);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 15px;
+  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   position: relative; z-index: 7000;
 }
 .menu-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -420,6 +424,23 @@ button { font-family: inherit; }
    Terminal (vendored Wanix runtime)
    ================================================================ */
 .term-body { flex: 1 1 auto; min-height: 0; position: relative; display: flex; flex-direction: column; background: #0d1326; }
+.term-body wanix-namespace { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; width: 100%; border: 0; }
 .term-body wanix-term { flex: 1 1 auto; min-height: 0; display: block; width: 100%; border: 0; overflow: hidden; }
 .term-loading, .term-error { padding: 28px 22px; color: var(--muted); font-size: 12.5px; text-align: center; }
+.term-note { flex: 0 0 auto; padding: 4px 30px 4px 12px; font-size: 10.5px; color: var(--muted); border-top: 1px solid rgba(255, 255, 255, 0.06); letter-spacing: 0.02em; text-align: right; }
 .term-error { color: #fda4af; }
+
+/* ================================================================
+   Browser
+   ================================================================ */
+.browser-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: #0d1326; }
+.browser-toolbar { flex: 0 0 auto; display: flex; align-items: center; gap: 7px; padding: 8px 10px; background: rgba(255, 255, 255, 0.035); border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.browser-nav-btn { flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--muted-2); cursor: pointer; transition: background 0.12s ease, color 0.12s ease; }
+.browser-nav-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); color: var(--text); border-color: rgba(255, 255, 255, 0.09); }
+.browser-nav-btn:disabled { opacity: 0.32; cursor: default; }
+.browser-address { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 0 11px; height: 32px; transition: border-color 0.12s ease, box-shadow 0.12s ease; }
+.browser-address:focus-within { border-color: rgba(56, 189, 248, 0.45); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12); }
+.browser-address-input { flex: 1 1 auto; min-width: 0; width: 100%; background: transparent; border: 0; outline: none; color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; height: 100%; caret-color: var(--accent); }
+.browser-address-input::placeholder { color: var(--muted); font-family: var(--font); font-size: 11.5px; }
+.browser-frame { flex: 1 1 auto; width: 100%; border: 0; outline: none; background: #ffffff; display: block; min-height: 0; }
+.browser-status { flex: 0 0 auto; padding: 4px 30px 4px 12px; font-size: 10.5px; color: var(--muted); letter-spacing: 0.02em; border-top: 1px solid rgba(255, 255, 255, 0.06); font-variant-numeric: tabular-nums; text-align: right; }

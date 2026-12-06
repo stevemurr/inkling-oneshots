@@ -40,7 +40,7 @@
 
   function seedMessages() {
     const seeds = [
-      ['Alice Chen', null, 'MVP is live 🎉', 'The one-shot site is deployed and serving. Every demo loads without any build step — nice.', 0, '14:20', false, false, 'inbox'],
+      ['Alice Chen', null, 'MVP is live 🎉', 'The site is deployed and serving. Every demo loads without any build step — nice.', 0, '14:20', false, false, 'inbox'],
       ['Bob Martinez', null, 'Sprint retro notes', 'Let’s look at velocity and try to cut one ceremony. The new board format looks good.', 0, '09:15', true, false, 'inbox'],
       ['Priya Patel', null, 'Quarterly planning draft', 'Attached is the draft we should walk through next session. Flag any section that feels off.', -1, '16:44', false, false, 'inbox'],
       ['Dana Whitaker', null, 'Onboarding checklist', 'Here’s the checklist for the new heron team — sign-in, repo access, and two trainings.', -2, '11:05', true, true, 'inbox'],

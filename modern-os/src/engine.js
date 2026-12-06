@@ -47,6 +47,17 @@
     accent: ['#38bdf8', '#34d399'],
     keywords: 'files file browser finder browse repo shell namespace',
   };
+  const BROWSER = {
+    id: 'browser',
+    title: 'Browser',
+    icon: '🌐',
+    category: 'OS',
+    system: true,
+    w: 960,
+    h: 640,
+    accent: ['#38bdf8', '#818cf8'],
+    keywords: 'browser web url internet globe network',
+  };
   const TERMINAL = {
     id: 'terminal',
     title: 'Terminal',
@@ -94,17 +105,18 @@
     if (id === ABOUT.id) return Object.assign({}, ABOUT);
     if (id === FILES.id) return Object.assign({}, FILES);
     if (id === TERMINAL.id) return Object.assign({}, TERMINAL);
+    if (id === BROWSER.id) return Object.assign({}, BROWSER);
     const found = APPS.find((a) => a.id === id);
     return found ? Object.assign({}, found) : null;
   }
 
   function allApps() {
-    return APPS.concat([FILES, TERMINAL, ABOUT]);
+    return APPS.concat([FILES, TERMINAL, BROWSER, ABOUT]);
   }
 
   /* Dock order: system apps first, then the demos. */
   function dockApps() {
-    return [FILES, TERMINAL].concat(APPS);
+    return [FILES, TERMINAL, BROWSER].concat(APPS);
   }
 
   function demoFolderApp(folderId) {
@@ -224,7 +236,8 @@
     ABOUT: ABOUT,
     FILES: FILES,
     TERMINAL: TERMINAL,
-    ALL_SYSTEM: [ABOUT, FILES, TERMINAL],
+    BROWSER: BROWSER,
+    ALL_SYSTEM: [ABOUT, FILES, TERMINAL, BROWSER],
     ROOT_FILES: ROOT_FILES,
     MODERN_OS_FILES: MODERN_OS_FILES,
     MODERN_OS_SRC_FILES: MODERN_OS_SRC_FILES,
