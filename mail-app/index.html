@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Mail — One-Shot App</title>
+  <meta name="description" content="A tiny local-first mail inbox — search, star, compose. All messages stay in your browser." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Crect x='10' y='14' width='44' height='36' rx='5' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Cpath d='M12 17 L32 34 L52 17' fill='none' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="site-head">
+      <p class="kicker">One-shot app</p>
+      <h1>Mail</h1>
+      <p class="tagline">A local-first inbox — every message stays in your browser.</p>
+    </header>
+
+    <section class="toolbar card" aria-label="Mail controls">
+      <div class="tabs" role="tablist" aria-label="Mailbox">
+        <button class="tab active" data-tab="inbox" role="tab" aria-selected="true">Inbox <span class="tab-badge" id="badge-inbox"></span></button>
+        <button class="tab" data-tab="starred" role="tab" aria-selected="false">★ Starred <span class="tab-badge" id="badge-starred"></span></button>
+        <button class="tab" data-tab="sent" role="tab" aria-selected="false">✈ Sent <span class="tab-badge" id="badge-sent"></span></button>
+      </div>
+      <div class="toolbar-right">
+        <input id="search" type="search" placeholder="Search messages…" aria-label="Search messages" autocomplete="off" />
+        <button id="compose-btn" class="btn">✎ Compose</button>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="list-pane card" aria-label="Message list">
+        <div id="message-list" class="message-list" role="feed" aria-label="Messages"></div>
+        <div id="list-empty" class="list-empty hidden"></div>
+      </div>
+
+      <aside class="read-pane card" aria-label="Reading pane">
+        <div id="read-empty" class="read-empty">
+          <span class="read-empty-glyph" aria-hidden="true">✉</span>
+          <p>Select a message — or compose one.</p>
+        </div>
+
+        <div id="read-body" class="read-body hidden">
+          <div class="read-head">
+            <div id="read-avatar" class="read-avatar" aria-hidden="true">?</div>
+            <div class="read-head-text">
+              <h2 id="read-subject" class="read-subject"></h2>
+              <p id="read-meta" class="read-meta"></p>
+            </div>
+          </div>
+
+          <div class="read-actions">
+            <button id="star-btn" class="btn ghost-btn" type="button">☆ Star</button>
+            <button id="read-btn" class="btn ghost-btn" type="button">Mark read</button>
+            <button id="delete-btn" class="btn ghost-btn" type="button">Delete</button>
+          </div>
+
+          <div id="read-body-text" class="read-body-text"></div>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="site-foot">
+      <p><a class="back-link" href="../">← All demos</a></p>
+      <p class="meta">Search with / focus · star to keep · all data stored locally</p>
+    </footer>
+  </main>
+
+  <div id="compose-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Compose message">
+    <div class="modal-card">
+      <h2 class="modal-title">✎ Compose</h2>
+      <label class="modal-field">
+        <span>To</span>
+        <input id="compose-to" type="text" maxlength="60" placeholder="Recipient…" required />
+      </label>
+      <label class="modal-field">
+        <span>Subject</span>
+        <input id="compose-subject" type="text" maxlength="120" placeholder="Subject…" required />
+      </label>
+      <label class="modal-field">
+        <span>Message</span>
+        <textarea id="compose-body" rows="7" placeholder="Write your message…" required></textarea>
+      </label>
+      <div class="modal-actions">
+        <button id="compose-cancel" type="button" class="btn ghost-btn">Cancel</button>
+        <button id="compose-send" type="button" class="btn">Send ✈</button>
+      </div>
+      <p class="modal-hint">Ctrl/⌘ + Enter to send</p>
+    </div>
+  </div>
+
+  <script src="src/engine.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
