@@ -99,7 +99,7 @@
   const dockDots = new Map(); // appId -> dot element
 
   function buildDock() {
-    for (const app of engine.APPS) {
+    for (const app of engine.dockApps()) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'dock-app';
@@ -198,9 +198,292 @@
       '<li><span class="about-tip">Green zooms · gold minimizes · red closes</span></li>' +
       '</ul></div>' +
       '</div>' +
-      '<div class="about-apps"><span class="about-apps-count">14 apps</span><span class="about-apps-note">Tic-Tac-Forever · Tetris · CineForge · Notion · Comfy · 2048 Echo · Pixel Art · Habit Tracker · Generative Gallery · Calendar · Mail · Text Editor · Pocket DAW · Retro OS</span></div>' +
+      '<div class="about-apps"><span class="about-apps-count">' + engine.APPS.length + ' demos + Files &amp; Terminal</span><span class="about-apps-note">' + engine.APPS.map(a => a.title).join(' · ') + '</span></div>' +
       '<footer class="about-foot"><a href="../" class="about-link">← All demos</a><span class="about-src-note">Built with HTML, CSS &amp; JS</span></footer>';
     return wrap;
+  }
+
+  /* ---------------- system windows: File Browser & Terminal ---------------- */
+  let wanixLoadPromise = null;
+  function loadWanix() {
+    if (wanixLoadPromise) return wanixLoadPromise;
+    wanixLoadPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.type = 'module';
+      s.src = 'vendor/wanix.min.js';
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('Could not load vendor/wanix.min.js'));
+      document.head.appendChild(s);
+    });
+    return wanixLoadPromise;
+  }
+
+  function fileIcon(node) {
+    const name = node.name || '';
+    if (/\.(html?|htm)$/i.test(name)) return '🌐';
+    if (/\.(css|scss)$/i.test(name)) return '🎨';
+    if (/\.(js|mjs|cjs)$/i.test(name)) return '📜';
+    if (/\.(md|markdown)$/i.test(name)) return '📝';
+    if (/\.(wasm|bin)$/i.test(name)) return '⚙️';
+    if (/\.(json|ya?ml|toml|ini)$/i.test(name)) return '⚙️';
+    if (/\.(txt|log|csv)$/i.test(name)) return '📄';
+    return '📄';
+  }
+
+  function renderMarkdown(src) {
+    const lines = String(src).split(/\r?\n/);
+    const html = [];
+    let i = 0;
+    const mdInline = (text) => {
+      let t = engine.escapeHtml(text);
+      t = t.replace(/`([^`]+)`/g, '<code>$1</code>');
+      t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      t = t.replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+      t = t.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      return t;
+    };
+    while (i < lines.length) {
+      const line = lines[i];
+      const trimmed = line.trim();
+      if (/^```/.test(trimmed)) {
+        const buf = [];
+        i++;
+        while (i < lines.length && !/^```/.test(lines[i].trim())) { buf.push(lines[i]); i++; }
+        i++;
+        html.push('<pre class="files-md-code"><code>' + engine.escapeHtml(buf.join('\n')) + '</code></pre>');
+        continue;
+      }
+      const h = trimmed.match(/^(#{1,4})\s+(.*)$/);
+      if (h) {
+        const lvl = h[1].length;
+        html.push('<h' + lvl + ' class="files-md-h' + lvl + '">' + mdInline(h[2]) + '</h' + lvl + '>');
+        i++;
+        continue;
+      }
+      if (/^\|/.test(trimmed)) {
+        const buf = [];
+        while (i < lines.length && /^\|/.test(lines[i].trim())) { buf.push(lines[i].trim()); i++; }
+        html.push('<pre class="files-md-table"><code>' + engine.escapeHtml(buf.join('\n')) + '</code></pre>');
+        continue;
+      }
+      if (/^[-*]\s+/.test(trimmed)) {
+        const items = [];
+        while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) { items.push('<li>' + mdInline(lines[i].trim().replace(/^[-*]\s+/, '')) + '</li>'); i++; }
+        html.push('<ul class="files-md-ul">' + items.join('') + '</ul>');
+        continue;
+      }
+      if (/^\d+\.\s+/.test(trimmed)) {
+        const items = [];
+        while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) { items.push('<li>' + mdInline(lines[i].trim().replace(/^\d+\.\s+/, '')) + '</li>'); i++; }
+        html.push('<ol class="files-md-ol">' + items.join('') + '</ol>');
+        continue;
+      }
+      if (trimmed === '') { i++; continue; }
+      const buf = [trimmed];
+      i++;
+      while (i < lines.length) {
+        const t = lines[i].trim();
+        if (t === '' || /^(#{1,4})\s/.test(t) || /^\|/.test(t) || /^[-*]\s+/.test(t) || /^\d+\.\s+/.test(t) || /^```/.test(t)) break;
+        buf.push(t);
+        i++;
+      }
+      html.push('<p class="files-md-p">' + mdInline(buf.join(' ')) + '</p>');
+    }
+    return html.join('');
+  }
+
+  function buildFilesBody() {
+    const wrap = document.createElement('div');
+    wrap.className = 'files-body';
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'files-toolbar';
+    const toolbarTitle = document.createElement('span');
+    toolbarTitle.className = 'files-toolbar-title';
+    toolbarTitle.textContent = 'repo — inkling-oneshots';
+    const toolbarHint = document.createElement('span');
+    toolbarHint.className = 'files-toolbar-hint';
+    toolbarHint.textContent = 'click a file to preview · ▶ runs the app';
+    toolbar.appendChild(toolbarTitle);
+    toolbar.appendChild(toolbarHint);
+
+    const treeEl = document.createElement('div');
+    treeEl.className = 'files-tree';
+    treeEl.setAttribute('role', 'tree');
+    treeEl.setAttribute('aria-label', 'Repository files');
+
+    const preview = document.createElement('div');
+    preview.className = 'files-preview';
+    preview.innerHTML = '<div class="files-preview-empty"><span aria-hidden="true">📁</span><p>Select a file to preview it</p></div>';
+
+    function setSelected(node) {
+      treeEl.querySelectorAll('.files-row.selected').forEach((el) => el.classList.remove('selected'));
+      if (node && node.el) node.el.classList.add('selected');
+    }
+
+    async function showFile(node) {
+      setSelected(node);
+      preview.innerHTML = '<div class="files-preview-loading">Loading ' + engine.escapeHtml(node.path) + '…</div>';
+      try {
+        const res = await fetch(node.src, { cache: 'no-cache' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        const isMd = /\.(md|markdown)$/i.test(node.name);
+        preview.innerHTML =
+          '<div class="files-preview-head"><span class="files-preview-path">' + engine.escapeHtml(node.path) + '</span></div>';
+        const bodyEl = document.createElement('div');
+        bodyEl.className = 'files-preview-body';
+        if (isMd) {
+          bodyEl.classList.add('files-preview-md');
+          bodyEl.innerHTML = renderMarkdown(text);
+        } else {
+          const pre = document.createElement('pre');
+          pre.textContent = text;
+          bodyEl.appendChild(pre);
+        }
+        preview.appendChild(bodyEl);
+      } catch (err) {
+        preview.innerHTML =
+          '<div class="files-preview-head"><span class="files-preview-path">' + engine.escapeHtml(node.path) + '</span></div>' +
+          '<div class="files-preview-error">Could not load file — ' + engine.escapeHtml(err && err.message ? err.message : String(err)) + '</div>';
+      }
+    }
+
+    function buildFileRow(node) {
+      const row = document.createElement('div');
+      row.className = 'files-row files-file';
+      row.setAttribute('role', 'treeitem');
+      row.title = node.path;
+      row.innerHTML = '<span class="files-row-icon" aria-hidden="true">' + fileIcon(node) + '</span><span class="files-row-name">' + engine.escapeHtml(node.name) + '</span>';
+      row.addEventListener('click', () => showFile(node));
+      node.el = row;
+      return row;
+    }
+
+    function buildTreeNode(node, depth) {
+      const frag = document.createElement('div');
+      frag.className = 'files-node';
+
+      if (node.type === 'file') {
+        frag.appendChild(buildFileRow(node));
+        return frag;
+      }
+
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'files-row files-folder' + (node.type === 'app' ? ' files-app-folder' : '');
+      row.setAttribute('role', 'treeitem');
+      row.setAttribute('aria-expanded', 'false');
+      row.title = node.name;
+
+      const chevron = document.createElement('span');
+      chevron.className = 'files-chevron';
+      chevron.textContent = '▸';
+      chevron.setAttribute('aria-hidden', 'true');
+
+      const icon = document.createElement('span');
+      icon.className = 'files-row-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = node.type === 'app'
+        ? ((engine.getApp(node.app) || {}).icon || '📦')
+        : '📁';
+
+      const name = document.createElement('span');
+      name.className = 'files-row-name';
+      name.textContent = node.name;
+
+      row.appendChild(chevron);
+      row.appendChild(icon);
+      row.appendChild(name);
+
+      if (node.type === 'app') {
+        const openBtn = document.createElement('span');
+        openBtn.className = 'files-app-open';
+        openBtn.textContent = '▶';
+        openBtn.title = 'Open ' + (engine.getApp(node.app) || {}).title + ' app';
+        openBtn.setAttribute('role', 'button');
+        openBtn.setAttribute('tabindex', '-1');
+        openBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openApp(node.app);
+        });
+        row.appendChild(openBtn);
+      }
+
+      const childrenEl = document.createElement('div');
+      childrenEl.className = 'files-children';
+      childrenEl.style.display = 'none';
+      if (node.children) {
+        for (const child of node.children) {
+          childrenEl.appendChild(buildTreeNode(child, depth + 1));
+        }
+      }
+
+      row.addEventListener('click', () => {
+        const expanded = row.getAttribute('aria-expanded') === 'true';
+        row.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+        childrenEl.style.display = expanded ? 'none' : 'block';
+        chevron.textContent = expanded ? '▸' : '▾';
+        row.classList.toggle('expanded', !expanded);
+      });
+
+      frag.appendChild(row);
+      frag.appendChild(childrenEl);
+      return frag;
+    }
+
+    for (const node of engine.repoTree()) {
+      treeEl.appendChild(buildTreeNode(node, 0));
+    }
+
+    const main = document.createElement('div');
+    main.className = 'files-main';
+    main.appendChild(treeEl);
+    main.appendChild(preview);
+
+    wrap.appendChild(toolbar);
+    wrap.appendChild(main);
+    return wrap;
+  }
+
+  function buildTerminalBody() {
+    const wrap = document.createElement('div');
+    wrap.className = 'term-body';
+    const status = document.createElement('div');
+    status.className = 'term-loading';
+    status.textContent = 'Booting shell…';
+    wrap.appendChild(status);
+
+    loadWanix().then(() => {
+      const loading = wrap.querySelector('.term-loading');
+      if (loading) loading.remove();
+      const term = document.createElement('wanix-term');
+      const bind = document.createElement('wanix-bind');
+      bind.setAttribute('dst', 'rc.wasm');
+      bind.setAttribute('type', 'file');
+      bind.setAttribute('src', 'vendor/rc.wasm');
+      const task = document.createElement('wanix-task');
+      task.setAttribute('cmd', 'rc.wasm');
+      task.setAttribute('term', '');
+      task.setAttribute('start', '');
+      term.appendChild(bind);
+      term.appendChild(task);
+      wrap.appendChild(term);
+    }).catch((err) => {
+      wrap.innerHTML = '';
+      const errEl = document.createElement('div');
+      errEl.className = 'term-error';
+      errEl.textContent = 'Terminal unavailable: ' + (err && err.message ? err.message : String(err));
+      wrap.appendChild(errEl);
+    });
+
+    return wrap;
+  }
+
+  function buildSystemBody(app) {
+    if (app.id === 'files') return buildFilesBody();
+    if (app.id === 'terminal') return buildTerminalBody();
+    return buildAboutBody();
   }
 
   function createWindow(appId) {
@@ -260,7 +543,7 @@
     body.className = 'window-body';
     let frameEl = null;
     if (app.system) {
-      body.appendChild(buildAboutBody());
+      body.appendChild(buildSystemBody(app));
     } else {
       frameEl = document.createElement('iframe');
       frameEl.className = 'app-frame';

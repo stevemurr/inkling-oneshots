@@ -24,7 +24,7 @@ menu-bar clock and a boot splash. Static, vanilla JS — no build step.
 | [Text Editor](text-editor/) | Vanilla JS | Markdown-first writing surface — split view, live preview, .md export. |
 | [Pocket DAW](daw-app/) | Vanilla JS/Web Audio | Tiny drum machine & step sequencer — 4 instruments, 16-step loops, live tempo. |
 | [Inkling Retro OS](retro-os/) | Vanilla JS | Tiny 80s-Macintosh-style desktop — boot sequence, lavender desktop with brand pattern, classic menu bar, centered dock, command palette (⌘K), draggable windowed apps, terminal with a command parser, sticky notes, live menu-bar clock, `#<app-id>` deep links. |
-| [Inkling OS](modern-os/) | Vanilla JS | Modern desktop running all fourteen demos as windowed apps — draggable/resizable windows, traffic lights, macOS-style dock with magnification, ⌘K launchpad, live menu-bar clock, boot splash, `#<app-id>` deep links. |
+| [Inkling OS](modern-os/) | Vanilla JS | Modern desktop running all fourteen demos as windowed apps — draggable/resizable windows, traffic lights, macOS-style dock with magnification, ⌘K launchpad, live menu-bar clock, boot splash, `#<app-id>` deep links — plus two built-in system apps: a File Browser (repo file tree + content viewer) and a Terminal (vendored Wanix & rc.wasm shell). |
 | [CineForge (Video Editor)](video-editor/) | React + Vite | Multi-track video editor — timeline, preview, WebM export. |
 | [Notion Clone](notion-clone/) | React + Vite | Local-first block-based workspace with slash commands + Markdown export. |
 | [Comfy Clone](comfy-clone/) | React + Vite + React Flow | Node-based ComfyUI-style image/video generation (deterministic mock runner). |
@@ -36,7 +36,10 @@ links. The three Vite apps are built with a relative base (`./`) so they work fr
 Everything is static — no server required.
 
 `modern-os/` is the desktop itself: it loads every demo as a same-origin iframe app inside its own
-windowed desktop, so all demos (including localStorage-backed ones) run unchanged inside it.
+windowed desktop, so all demos (including localStorage-backed ones) run unchanged inside it. Two
+built-in system apps are inline: the File Browser (a repo file tree + content viewer, with a light
+Markdown preview and one-click app launch) and the Terminal (a vendored Wanix WASM runtime booted
+on `rc.wasm` — no server required).
 
 ## Notes
 

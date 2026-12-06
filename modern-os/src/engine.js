@@ -24,7 +24,7 @@
     { id: 'retro-os', title: 'Inkling Retro OS', icon: '🖥️', category: 'Retro', src: '../retro-os/', w: 940, h: 690, keywords: 'retro 80s desktop apple terminal notes', accent: ['#c084fc', '#f472b6'] },
   ];
 
-  /* System window (not an iframe demo). */
+  /* System windows (inline content, not iframes). */
   const ABOUT = {
     id: 'about',
     title: 'About This OS',
@@ -36,15 +36,79 @@
     accent: ['#38bdf8', '#c084fc'],
     keywords: 'about system info shortcuts readme',
   };
+  const FILES = {
+    id: 'files',
+    title: 'File Browser',
+    icon: '📁',
+    category: 'OS',
+    system: true,
+    w: 780,
+    h: 560,
+    accent: ['#38bdf8', '#34d399'],
+    keywords: 'files file browser finder browse repo shell namespace',
+  };
+  const TERMINAL = {
+    id: 'terminal',
+    title: 'Terminal',
+    icon: '⌨️',
+    category: 'OS',
+    system: true,
+    w: 720,
+    h: 520,
+    accent: ['#94a3b8', '#38bdf8'],
+    keywords: 'terminal shell commands cli wanix',
+  };
+
+  /* Real repo files, shown by the File Browser (text sources only). */
+  const ROOT_FILES = [
+    { name: 'README.md', path: 'README.md', src: '../README.md' },
+    { name: 'index.html', path: 'index.html', src: '../index.html' },
+    { name: '.nojekyll', path: '.nojekyll', src: '../.nojekyll' },
+  ];
+  const MODERN_OS_FILES = [
+    { name: 'index.html', path: 'modern-os/index.html', src: './index.html' },
+    { name: 'style.css', path: 'modern-os/style.css', src: './style.css' },
+  ];
+  const MODERN_OS_SRC_FILES = [
+    { name: 'app.js', path: 'modern-os/src/app.js', src: './src/app.js' },
+    { name: 'engine.js', path: 'modern-os/src/engine.js', src: './src/engine.js' },
+  ];
+  const DEMO_FILE_SOURCES = {
+    '2048-echo': ['index.html', 'src/app.js', 'src/engine.js', 'style.css'],
+    'calendar-app': ['index.html', 'src/app.js', 'src/engine.js', 'style.css'],
+    'comfy-clone': ['index.html'],
+    'daw-app': ['index.html', 'src/app.js', 'src/engine.js', 'style.css'],
+    'generative-gallery': ['index.html', 'src/app.js', 'src/engine.js', 'style.css'],
+    'habit-tracker': ['index.html', 'src/app.js', 'style.css'],
+    'mail-app': ['index.html', 'src/app.js', 'src/engine.js', 'style.css'],
+    'notion-clone': ['index.html'],
+    'pixel-art-editor': ['index.html', 'src/app.js', 'style.css'],
+    'retro-os': ['index.html', 'src/app.js', 'src/engine.js', 'style.css'],
+    'tetris-clone': ['index.html', 'css/styles.css', 'js/engine.js', 'js/game.js'],
+    'text-editor': ['index.html', 'src/app.js', 'src/engine.js', 'style.css'],
+    'tic-tac-forever': ['index.html', 'src/app.js', 'src/game.js', 'style.css'],
+    'video-editor': ['index.html'],
+  };
 
   function getApp(id) {
     if (id === ABOUT.id) return Object.assign({}, ABOUT);
+    if (id === FILES.id) return Object.assign({}, FILES);
+    if (id === TERMINAL.id) return Object.assign({}, TERMINAL);
     const found = APPS.find((a) => a.id === id);
     return found ? Object.assign({}, found) : null;
   }
 
   function allApps() {
-    return APPS.concat([ABOUT]);
+    return APPS.concat([FILES, TERMINAL, ABOUT]);
+  }
+
+  /* Dock order: system apps first, then the demos. */
+  function dockApps() {
+    return [FILES, TERMINAL].concat(APPS);
+  }
+
+  function demoFolderApp(folderId) {
+    return APPS.find((a) => a.id === folderId) || null;
   }
 
   /* --- palette filtering --- */
@@ -70,28 +134,25 @@
   }
 
   /* --- geometry --- */
-  function clampRect(app, maxW, maxH) {
-    const width = Math.max(320, Math.min(app.w, Math.floor(maxW)));
-    const height = Math.max(240, Math.min(app.h, Math.floor(maxH)));
-    return { width: width, height: height };
-  }
-
-  function positionFor(index, rect, maxW, maxH) {
-    const stepX = Math.min(56, Math.max(28, Math.floor(maxW / 12)));
-    const stepY = 36;
-    const cols = Math.max(2, Math.floor(maxW / stepX) - 2);
-    const x = 40 + (index % cols) * stepX;
-    const y = 24 + Math.floor(index / cols) * stepY + (index % 3) * 20;
-    return {
-      x: Math.max(0, Math.min(x, Math.max(0, maxW - rect.width - 16))),
-      y: Math.max(0, Math.min(y, Math.max(0, maxH - rect.height - 12))),
-    };
-  }
+  const MIN_WINDOW_W = 320;
+  const MIN_WINDOW_H = 260;
 
   function windowInitialRect(app, index, maxW, maxH) {
-    const rect = clampRect(app, maxW, maxH);
-    const pos = positionFor(index, rect, maxW, maxH);
-    return { x: pos.x, y: pos.y, width: rect.width, height: rect.height };
+    const scale = Math.min(1.35, (maxW * 0.86) / app.w, (maxH * 0.84) / app.h);
+    const width = Math.max(MIN_WINDOW_W, Math.min(Math.round(app.w * scale), maxW - 16));
+    const height = Math.max(MIN_WINDOW_H, Math.min(Math.round(app.h * scale), maxH - 16));
+    const stepX = 32;
+    const stepY = 22;
+    const offsetX = (index % 4) * stepX;
+    const offsetY = (index % 4) * stepY;
+    const x = Math.round((maxW - width) / 2 + offsetX);
+    const y = Math.round((maxH - height) / 2 + offsetY);
+    return {
+      x: Math.max(8, Math.min(x, Math.max(8, maxW - width - 8))),
+      y: Math.max(8, Math.min(y, Math.max(8, maxH - height - 8))),
+      width: width,
+      height: height,
+    };
   }
 
   /* --- clock --- */
@@ -125,20 +186,61 @@
     }[c]));
   }
 
+  /* --- repo file tree (for the File Browser) --- */
+  function repoTree() {
+    const rootChildren = ROOT_FILES.map((f) => ({ name: f.name, type: 'file', src: f.src, path: f.path }));
+    rootChildren.push({
+      name: 'modern-os',
+      type: 'dir',
+      children: MODERN_OS_FILES.map((f) => ({ name: f.name, type: 'file', src: f.src, path: f.path })).concat([
+        {
+          name: 'src',
+          type: 'dir',
+          children: MODERN_OS_SRC_FILES.map((f) => ({ name: f.name, type: 'file', src: f.src, path: f.path })),
+        },
+      ]),
+    });
+    const demoOrder = APPS.map((a) => a.id);
+    for (const id of demoOrder) {
+      const files = DEMO_FILE_SOURCES[id];
+      if (!files) continue;
+      rootChildren.push({
+        name: id,
+        type: 'app',
+        app: id,
+        children: files.map((f) => ({
+          name: f.split('/').pop(),
+          type: 'file',
+          src: '../' + id + '/' + f,
+          path: id + '/' + f,
+        })),
+      });
+    }
+    return rootChildren;
+  }
+
   return {
     APPS: APPS,
     ABOUT: ABOUT,
+    FILES: FILES,
+    TERMINAL: TERMINAL,
+    ALL_SYSTEM: [ABOUT, FILES, TERMINAL],
+    ROOT_FILES: ROOT_FILES,
+    MODERN_OS_FILES: MODERN_OS_FILES,
+    MODERN_OS_SRC_FILES: MODERN_OS_SRC_FILES,
+    DEMO_FILE_SOURCES: DEMO_FILE_SOURCES,
     DAYS: DAYS,
     MONTHS: MONTHS,
     getApp: getApp,
     allApps: allApps,
+    dockApps: dockApps,
+    demoFolderApp: demoFolderApp,
     filterApps: filterApps,
-    clampRect: clampRect,
-    positionFor: positionFor,
     windowInitialRect: windowInitialRect,
     clockParts: clockParts,
     isMacPlatform: isMacPlatform,
     parseHash: parseHash,
     escapeHtml: escapeHtml,
+    repoTree: repoTree,
   };
 });
