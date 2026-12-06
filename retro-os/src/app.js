@@ -8,8 +8,8 @@
 
   /* ---------------- state ---------------- */
   const state = {
-    windows: [],
-    activeId: null,
+    windows: [],                   // open windows
+    activeId: null,                // focused window id
     fs: engine.defaultFs(),
     termInputHistory: [],
     termHistoryIndex: -1,
@@ -21,7 +21,7 @@
   const bootLinesEl = document.getElementById('boot-lines');
   const iconsEl = document.getElementById('icons');
   const windowsEl = document.getElementById('windows');
-  const taskAppsEl = document.getElementById('task-apps');
+  const menuAppsEl = document.getElementById('menu-apps');
   const desktopEl = document.getElementById('desktop');
   const windowsRegistry = new Map();
 
@@ -124,13 +124,6 @@
     const btns = document.createElement('span');
     btns.className = 'window-btns';
 
-    const minBtn = document.createElement('button');
-    minBtn.className = 'window-btn minimize';
-    minBtn.type = 'button';
-    minBtn.textContent = '–';
-    minBtn.title = 'Minimize';
-    minBtn.setAttribute('aria-label', 'Minimize ' + win.title);
-
     const closeBtn = document.createElement('button');
     closeBtn.className = 'window-btn close';
     closeBtn.type = 'button';
@@ -138,11 +131,18 @@
     closeBtn.title = 'Close';
     closeBtn.setAttribute('aria-label', 'Close ' + win.title);
 
-    minBtn.addEventListener('click', (e) => { e.stopPropagation(); minimizeWindow(win.id); });
-    closeBtn.addEventListener('click', (e) => { e.stopPropagation(); closeWindow(win.id); });
+    const zoomBtn = document.createElement('button');
+    zoomBtn.className = 'window-btn zoom';
+    zoomBtn.type = 'button';
+    zoomBtn.textContent = '□';
+    zoomBtn.title = 'Zoom';
+    zoomBtn.setAttribute('aria-label', 'Toggle zoom for ' + win.title);
 
-    btns.appendChild(minBtn);
+    closeBtn.addEventListener('click', (e) => { e.stopPropagation(); closeWindow(win.id); });
+    zoomBtn.addEventListener('click', (e) => { e.stopPropagation(); zoomWindow(win.id); });
+
     btns.appendChild(closeBtn);
+    btns.appendChild(zoomBtn);
     titlebar.appendChild(icon);
     titlebar.appendChild(title);
     titlebar.appendChild(btns);
@@ -171,8 +171,12 @@
     const deskW = desktopEl.clientWidth;
     const deskH = desktopEl.clientHeight;
     const w = Math.min(win.width, deskW - 20);
-    const maxH = Math.min(win.height, deskH - 20);
-    return { x: Math.min(win.x, Math.max(0, deskW - w - 10)), y: Math.min(win.y, Math.max(0, deskH - maxH - 10)), w, h: maxH };
+    const h = Math.min(win.height, deskH - 20);
+    return {
+      x: Math.min(win.x, Math.max(0, deskW - w - 10)),
+      y: Math.min(win.y, Math.max(0, deskH - h - 10)),
+      w, h,
+    };
   }
 
   function enableDrag(card, titlebar, win) {
@@ -180,6 +184,13 @@
       if (e.button !== 0) return;
       if (e.target.closest('.window-btn')) return;
       e.preventDefault();
+      if (win.maximized && win.prev) {
+        win.maximized = false;
+        card.style.left = win.prev.x + 'px';
+        card.style.top = win.prev.y + 'px';
+        card.style.width = win.prev.w + 'px';
+        card.style.height = win.prev.h + 'px';
+      }
       const startX = e.clientX;
       const startY = e.clientY;
       const startLeft = card.offsetLeft;
@@ -194,6 +205,7 @@
         card.style.top = newY + 'px';
         win.x = newX;
         win.y = newY;
+        win.maximized = false;
       };
       const onUp = () => {
         window.removeEventListener('pointermove', onMove);
@@ -215,16 +227,14 @@
     for (const w of state.windows) {
       const el = windowsRegistry.get(w.id);
       if (!el) continue;
-      el.style.zIndex = String(w.z);
       el.classList.toggle('active', state.activeId === w.id);
-      el.classList.toggle('minimized', Boolean(w.minimized));
+      el.style.zIndex = String(w.z);
     }
   }
 
   function openApp(appId) {
     const existing = engine.windowById(state.windows, appId);
     if (existing) {
-      state.windows = state.windows.map((w) => (w.id === appId ? Object.assign({}, w, { minimized: false }) : w));
       focusWindow(appId);
       return;
     }
@@ -236,16 +246,6 @@
     focusWindow(win.id);
   }
 
-  function minimizeWindow(id) {
-    state.windows = engine.toggleMinimize(state.windows, id);
-    const w = engine.windowById(state.windows, id);
-    if (w && state.activeId === id) state.activeId = null;
-    const remaining = state.windows.filter((w) => !w.minimized).sort((a, b) => b.z - a.z)[0];
-    if (remaining) state.activeId = remaining.id;
-    applyWindowStyles();
-    renderTaskbar();
-  }
-
   function closeWindow(id) {
     const el = windowsRegistry.get(id);
     state.windows = state.windows.filter((w) => w.id !== id);
@@ -253,7 +253,7 @@
     windowsRegistry.delete(id);
     if (state.activeId === id) {
       state.activeId = null;
-      const remaining = state.windows.filter((w) => !w.minimized).sort((a, b) => b.z - a.z)[0];
+      const remaining = state.windows.slice().sort((a, b) => b.z - a.z)[0];
       if (remaining) {
         state.activeId = remaining.id;
         state.windows = engine.bringToFront(state.windows, remaining.id);
@@ -263,42 +263,58 @@
     renderTaskbar();
   }
 
-  /* ---------------- taskbar ---------------- */
+  function zoomWindow(id) {
+    const w = engine.windowById(state.windows, id);
+    if (!w) return;
+    const el = windowsRegistry.get(id);
+    if (!el) return;
+    if (!w.maximized) {
+      // save bounds → fill desktop
+      w.prev = { x: w.x, y: w.y, w: parseInt(el.style.width, 10) || w.width, h: parseInt(el.style.height, 10) || w.height };
+      w.maximized = true;
+      el.style.left = '10px';
+      el.style.top = '10px';
+      el.style.width = Math.max(0, desktopEl.clientWidth - 20) + 'px';
+      el.style.height = Math.max(0, desktopEl.clientHeight - 20) + 'px';
+    } else {
+      w.maximized = false;
+      const pw = desktopEl.clientWidth;
+      const ph = desktopEl.clientHeight;
+      const x = Math.min(w.prev.x, Math.max(0, pw - w.prev.w - 10));
+      const y = Math.min(w.prev.y, Math.max(0, ph - w.prev.h - 10));
+      w.x = x; w.y = y;
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.width = w.prev.w + 'px';
+      el.style.height = w.prev.h + 'px';
+    }
+    applyWindowStyles();
+  }
+
+  /* ---------------- menu bar (running apps) ---------------- */
   function renderTaskbar() {
-    taskAppsEl.innerHTML = '';
+    menuAppsEl.innerHTML = '';
     for (const w of state.windows) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'task-app' + (!w.minimized && state.activeId === w.id ? ' active' : '');
-      btn.setAttribute('aria-pressed', String(!w.minimized && state.activeId === w.id));
-      btn.title = w.title + (w.minimized ? ' — minimized' : '');
+      btn.className = 'menu-app' + (state.activeId === w.id ? ' active' : '');
+      btn.setAttribute('aria-pressed', String(state.activeId === w.id));
+      btn.title = 'Focus ' + w.title;
+
       const glyph = document.createElement('span');
-      glyph.className = 'task-app-icon';
+      glyph.className = 'menu-app-icon';
       glyph.setAttribute('aria-hidden', 'true');
       glyph.textContent = w.icon;
+
       const label = document.createElement('span');
-      label.className = 'task-app-title';
+      label.className = 'menu-app-title';
       label.textContent = w.title;
+
       btn.appendChild(glyph);
       btn.appendChild(label);
-      btn.addEventListener('click', () => taskButtonClick(w.id));
-      taskAppsEl.appendChild(btn);
+      btn.addEventListener('click', () => focusWindow(w.id));
+      menuAppsEl.appendChild(btn);
     }
-  }
-
-  function taskButtonClick(id) {
-    const w = engine.windowById(state.windows, id);
-    if (!w) return;
-    if (w.minimized) {
-      state.windows = state.windows.map((x) => (x.id === id ? Object.assign({}, x, { minimized: false }) : x));
-      focusWindow(id);
-      return;
-    }
-    if (state.activeId === id) {
-      minimizeWindow(id);
-      return;
-    }
-    focusWindow(id);
   }
 
   /* ---------------- clock ---------------- */
@@ -486,8 +502,9 @@
     wrap.innerHTML =
       '<pre class="ascii">' + escapeHtml(ascii) + '</pre>' +
       '<h2>Inkling Retro OS</h2>' +
-      '<p>A retro desktop that runs entirely in your browser — boot sequence, windowed apps, a tiny terminal and sticky notes. No server, no accounts.</p>' +
-      '<dl class="about-kv">' + kvRows + '</dl>';
+      '<p>A retro desktop that runs entirely in your browser — 80s Macintosh look, boot sequence, draggable windows, a tiny terminal and sticky notes. No server, no accounts.</p>' +
+      '<dl class="about-kv">' + kvRows + '</dl>' +
+      '<div class="about-back"><a href="../">← All demos</a></div>';
     return wrap;
   }
 
