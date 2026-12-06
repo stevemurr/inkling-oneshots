@@ -5,13 +5,118 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#111111" />
   <title>Inkling Retro OS — One-Shot</title>
-  <meta name="description" content="A tiny retro desktop that runs in your browser — 80s Macintosh look, boot sequence, windowed apps, terminal, notes. No server, no accounts." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23e8e8e8'/%3E%3Crect x='8' y='14' width='48' height='30' rx='3' fill='none' stroke='%23111' stroke-width='3'/%3E%3Crect x='12' y='20' width='30' height='14' fill='%23111'/%3E%3Ctext x='45' y='37' font-family='monospace' font-size='9' fill='%23111'%3E8bit%3C/text%3E%3Ccircle cx='55' cy='26' r='3' fill='%23000'/%3E%3Crect x='20' y='46' width='24' height='5' fill='%23111'/%3E%3Crect x='30' y='51' width='4' height='4' fill='%23111'/%3E%3C/svg%3E" />
+  <meta name="description" content="A tiny 80s-Macintosh-style desktop that runs in your browser — boot sequence, windowed apps, a centered dock, a command palette, terminal, sticky notes. No server, no accounts." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 16' shape-rendering='crispEdges'%3E%3Crect x='5' y='0' width='1' height='1' fill='%23111'/%3E%3Crect x='6' y='0' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%23111'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%23111'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%23111'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%23111'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%23111'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%23111'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23111'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%23111'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%23111'/%3E%3Crect x='8' y='4' width='1' height='1' fill='%23111'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%23111'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%23111'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%23111'/%3E%3Crect x='8' y='5' width='1' height='1' fill='%23111'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%23111'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%23111'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%23111'/%3E%3Crect x='7' y='6' width='1' height='1' fill='%23111'/%3E%3Crect x='8' y='6' width='1' height='1' fill='%23111'/%3E%3Crect x='9' y='6' width='1' height='1' fill='%23111'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%23111'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%23111'/%3E%3Crect x='6' y='7' width='1' height='1' fill='%23111'/%3E%3Crect x='7' y='7' width='1' height='1' fill='%23111'/%3E%3Crect x='8' y='7' width='1' height='1' fill='%23111'/%3E%3Crect x='9' y='7' width='1' height='1' fill='%23111'/%3E%3Crect x='1' y='8' width='1' height='1' fill='%23111'/%3E%3Crect x='2' y='8' width='1' height='1' fill='%23111'/%3E%3Crect x='3' y='8' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='8' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='8' width='1' height='1' fill='%23111'/%3E%3Crect x='6' y='8' width='1' height='1' fill='%23111'/%3E%3Crect x='7' y='8' width='1' height='1' fill='%23111'/%3E%3Crect x='8' y='8' width='1' height='1' fill='%23111'/%3E%3Crect x='9' y='8' width='1' height='1' fill='%23111'/%3E%3Crect x='10' y='8' width='1' height='1' fill='%23111'/%3E%3Crect x='1' y='9' width='1' height='1' fill='%23111'/%3E%3Crect x='2' y='9' width='1' height='1' fill='%23111'/%3E%3Crect x='3' y='9' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='9' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='9' width='1' height='1' fill='%23111'/%3E%3Crect x='6' y='9' width='1' height='1' fill='%23111'/%3E%3Crect x='7' y='9' width='1' height='1' fill='%23111'/%3E%3Crect x='8' y='9' width='1' height='1' fill='%23111'/%3E%3Crect x='9' y='9' width='1' height='1' fill='%23111'/%3E%3Crect x='10' y='9' width='1' height='1' fill='%23111'/%3E%3Crect x='1' y='10' width='1' height='1' fill='%23111'/%3E%3Crect x='2' y='10' width='1' height='1' fill='%23111'/%3E%3Crect x='3' y='10' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='10' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='10' width='1' height='1' fill='%23111'/%3E%3Crect x='6' y='10' width='1' height='1' fill='%23111'/%3E%3Crect x='7' y='10' width='1' height='1' fill='%23111'/%3E%3Crect x='8' y='10' width='1' height='1' fill='%23111'/%3E%3Crect x='9' y='10' width='1' height='1' fill='%23111'/%3E%3Crect x='10' y='10' width='1' height='1' fill='%23111'/%3E%3Crect x='1' y='11' width='1' height='1' fill='%23111'/%3E%3Crect x='2' y='11' width='1' height='1' fill='%23111'/%3E%3Crect x='3' y='11' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='11' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='11' width='1' height='1' fill='%23111'/%3E%3Crect x='6' y='11' width='1' height='1' fill='%23111'/%3E%3Crect x='7' y='11' width='1' height='1' fill='%23111'/%3E%3Crect x='8' y='11' width='1' height='1' fill='%23111'/%3E%3Crect x='9' y='11' width='1' height='1' fill='%23111'/%3E%3Crect x='2' y='12' width='1' height='1' fill='%23111'/%3E%3Crect x='3' y='12' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='12' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='12' width='1' height='1' fill='%23111'/%3E%3Crect x='6' y='12' width='1' height='1' fill='%23111'/%3E%3Crect x='7' y='12' width='1' height='1' fill='%23111'/%3E%3Crect x='8' y='12' width='1' height='1' fill='%23111'/%3E%3Crect x='9' y='12' width='1' height='1' fill='%23111'/%3E%3Crect x='3' y='13' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='13' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='13' width='1' height='1' fill='%23111'/%3E%3Crect x='6' y='13' width='1' height='1' fill='%23111'/%3E%3Crect x='7' y='13' width='1' height='1' fill='%23111'/%3E%3Crect x='8' y='13' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='14' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='14' width='1' height='1' fill='%23111'/%3E%3Crect x='6' y='14' width='1' height='1' fill='%23111'/%3E%3Crect x='7' y='14' width='1' height='1' fill='%23111'/%3E%3Crect x='4' y='15' width='1' height='1' fill='%23111'/%3E%3Crect x='5' y='15' width='1' height='1' fill='%23111'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 13 16">
+      <rect x="5" y="0" width="1" height="1" fill="currentColor"/>
+      <rect x="6" y="0" width="1" height="1" fill="currentColor"/>
+      <rect x="5" y="1" width="1" height="1" fill="currentColor"/>
+      <rect x="6" y="1" width="1" height="1" fill="currentColor"/>
+      <rect x="4" y="2" width="1" height="1" fill="currentColor"/>
+      <rect x="5" y="2" width="1" height="1" fill="currentColor"/>
+      <rect x="6" y="2" width="1" height="1" fill="currentColor"/>
+      <rect x="7" y="2" width="1" height="1" fill="currentColor"/>
+      <rect x="4" y="3" width="1" height="1" fill="currentColor"/>
+      <rect x="5" y="3" width="1" height="1" fill="currentColor"/>
+      <rect x="6" y="3" width="1" height="1" fill="currentColor"/>
+      <rect x="7" y="3" width="1" height="1" fill="currentColor"/>
+      <rect x="3" y="4" width="1" height="1" fill="currentColor"/>
+      <rect x="4" y="4" width="1" height="1" fill="currentColor"/>
+      <rect x="5" y="4" width="1" height="1" fill="currentColor"/>
+      <rect x="6" y="4" width="1" height="1" fill="currentColor"/>
+      <rect x="7" y="4" width="1" height="1" fill="currentColor"/>
+      <rect x="8" y="4" width="1" height="1" fill="currentColor"/>
+      <rect x="3" y="5" width="1" height="1" fill="currentColor"/>
+      <rect x="4" y="5" width="1" height="1" fill="currentColor"/>
+      <rect x="5" y="5" width="1" height="1" fill="currentColor"/>
+      <rect x="6" y="5" width="1" height="1" fill="currentColor"/>
+      <rect x="7" y="5" width="1" height="1" fill="currentColor"/>
+      <rect x="8" y="5" width="1" height="1" fill="currentColor"/>
+      <rect x="2" y="6" width="1" height="1" fill="currentColor"/>
+      <rect x="3" y="6" width="1" height="1" fill="currentColor"/>
+      <rect x="4" y="6" width="1" height="1" fill="currentColor"/>
+      <rect x="5" y="6" width="1" height="1" fill="currentColor"/>
+      <rect x="6" y="6" width="1" height="1" fill="currentColor"/>
+      <rect x="7" y="6" width="1" height="1" fill="currentColor"/>
+      <rect x="8" y="6" width="1" height="1" fill="currentColor"/>
+      <rect x="9" y="6" width="1" height="1" fill="currentColor"/>
+      <rect x="2" y="7" width="1" height="1" fill="currentColor"/>
+      <rect x="3" y="7" width="1" height="1" fill="currentColor"/>
+      <rect x="4" y="7" width="1" height="1" fill="currentColor"/>
+      <rect x="5" y="7" width="1" height="1" fill="currentColor"/>
+      <rect x="6" y="7" width="1" height="1" fill="currentColor"/>
+      <rect x="7" y="7" width="1" height="1" fill="currentColor"/>
+      <rect x="8" y="7" width="1" height="1" fill="currentColor"/>
+      <rect x="9" y="7" width="1" height="1" fill="currentColor"/>
+      <rect x="1" y="8" width="1" height="1" fill="currentColor"/>
+      <rect x="2" y="8" width="1" height="1" fill="currentColor"/>
+      <rect x="3" y="8" width="1" height="1" fill="currentColor"/>
+      <rect x="4" y="8" width="1" height="1" fill="currentColor"/>
+      <rect x="5" y="8" width="1" height="1" fill="currentColor"/>
+      <rect x="6" y="8" width="1" height="1" fill="currentColor"/>
+      <rect x="7" y="8" width="1" height="1" fill="currentColor"/>
+      <rect x="8" y="8" width="1" height="1" fill="currentColor"/>
+      <rect x="9" y="8" width="1" height="1" fill="currentColor"/>
+      <rect x="10" y="8" width="1" height="1" fill="currentColor"/>
+      <rect x="1" y="9" width="1" height="1" fill="currentColor"/>
+      <rect x="2" y="9" width="1" height="1" fill="currentColor"/>
+      <rect x="3" y="9" width="1" height="1" fill="currentColor"/>
+      <rect x="4" y="9" width="1" height="1" fill="currentColor"/>
+      <rect x="5" y="9" width="1" height="1" fill="currentColor"/>
+      <rect x="6" y="9" width="1" height="1" fill="currentColor"/>
+      <rect x="7" y="9" width="1" height="1" fill="currentColor"/>
+      <rect x="8" y="9" width="1" height="1" fill="currentColor"/>
+      <rect x="9" y="9" width="1" height="1" fill="currentColor"/>
+      <rect x="10" y="9" width="1" height="1" fill="currentColor"/>
+      <rect x="1" y="10" width="1" height="1" fill="currentColor"/>
+      <rect x="2" y="10" width="1" height="1" fill="currentColor"/>
+      <rect x="3" y="10" width="1" height="1" fill="currentColor"/>
+      <rect x="4" y="10" width="1" height="1" fill="currentColor"/>
+      <rect x="5" y="10" width="1" height="1" fill="currentColor"/>
+      <rect x="6" y="10" width="1" height="1" fill="currentColor"/>
+      <rect x="7" y="10" width="1" height="1" fill="currentColor"/>
+      <rect x="8" y="10" width="1" height="1" fill="currentColor"/>
+      <rect x="9" y="10" width="1" height="1" fill="currentColor"/>
+      <rect x="10" y="10" width="1" height="1" fill="currentColor"/>
+      <rect x="1" y="11" width="1" height="1" fill="currentColor"/>
+      <rect x="2" y="11" width="1" height="1" fill="currentColor"/>
+      <rect x="3" y="11" width="1" height="1" fill="currentColor"/>
+      <rect x="4" y="11" width="1" height="1" fill="currentColor"/>
+      <rect x="5" y="11" width="1" height="1" fill="currentColor"/>
+      <rect x="6" y="11" width="1" height="1" fill="currentColor"/>
+      <rect x="7" y="11" width="1" height="1" fill="currentColor"/>
+      <rect x="8" y="11" width="1" height="1" fill="currentColor"/>
+      <rect x="9" y="11" width="1" height="1" fill="currentColor"/>
+      <rect x="2" y="12" width="1" height="1" fill="currentColor"/>
+      <rect x="3" y="12" width="1" height="1" fill="currentColor"/>
+      <rect x="4" y="12" width="1" height="1" fill="currentColor"/>
+      <rect x="5" y="12" width="1" height="1" fill="currentColor"/>
+      <rect x="6" y="12" width="1" height="1" fill="currentColor"/>
+      <rect x="7" y="12" width="1" height="1" fill="currentColor"/>
+      <rect x="8" y="12" width="1" height="1" fill="currentColor"/>
+      <rect x="9" y="12" width="1" height="1" fill="currentColor"/>
+      <rect x="3" y="13" width="1" height="1" fill="currentColor"/>
+      <rect x="4" y="13" width="1" height="1" fill="currentColor"/>
+      <rect x="5" y="13" width="1" height="1" fill="currentColor"/>
+      <rect x="6" y="13" width="1" height="1" fill="currentColor"/>
+      <rect x="7" y="13" width="1" height="1" fill="currentColor"/>
+      <rect x="8" y="13" width="1" height="1" fill="currentColor"/>
+      <rect x="4" y="14" width="1" height="1" fill="currentColor"/>
+      <rect x="5" y="14" width="1" height="1" fill="currentColor"/>
+      <rect x="6" y="14" width="1" height="1" fill="currentColor"/>
+      <rect x="7" y="14" width="1" height="1" fill="currentColor"/>
+      <rect x="4" y="15" width="1" height="1" fill="currentColor"/>
+      <rect x="5" y="15" width="1" height="1" fill="currentColor"/>
+    </symbol>
+  </svg>
+
   <div id="boot" class="boot" role="status" aria-label="Boot sequence">
     <div class="boot-inner">
+      <svg class="boot-mark" viewBox="0 0 13 16" aria-hidden="true"><use href="#mark"/></svg>
       <pre id="boot-lines" class="boot-lines"></pre>
       <p class="boot-hint">click or press any key to skip →</p>
     </div>
@@ -19,20 +124,48 @@
 
   <main class="screen">
     <header class="menubar">
-      <a class="menu-brand" href="../" title="All demos">◈ Inkling</a>
-      <div id="menu-apps" class="menu-apps" role="toolbar" aria-label="Running apps"></div>
-      <div class="menu-clock">
-        <span id="clock-date" class="clock-date">—</span>
-        <span id="clock-time" class="clock-time">--:--</span>
+      <nav class="menu-strip" aria-label="Menu bar">
+        <button class="menu-brand" type="button" data-menu="about" aria-haspopup="true" aria-expanded="false" title="About this OS">
+          <svg class="mark" viewBox="0 0 13 16" aria-hidden="true"><use href="#mark"/></svg>
+          <span class="menu-brand-text">Inkling</span>
+        </button>
+        <button class="menu-trigger" type="button" data-menu="window" aria-haspopup="true" aria-expanded="false">Window</button>
+        <button class="menu-trigger" type="button" data-menu="help" aria-haspopup="true" aria-expanded="false">Help</button>
+      </nav>
+      <div class="menu-right">
+        <button id="palette-trigger" class="palette-trigger" type="button" aria-label="Open command palette" title="Open command palette (Ctrl K)">⌘K</button>
+        <span class="menu-clock">
+          <span id="clock-date" class="clock-date">—</span>
+          <span id="clock-time" class="clock-time">--:--</span>
+        </span>
+        <button class="menu-finder" id="finder-btn" type="button" aria-label="Show all windows" title="Show all windows">
+          <svg class="mark" viewBox="0 0 13 16" aria-hidden="true"><use href="#mark"/></svg>
+          <span>Finder</span>
+        </button>
       </div>
+
+      <div id="dropdown" class="dropdown" hidden></div>
     </header>
 
     <div id="desktop" class="desktop">
       <div id="icons" class="icons" role="toolbar" aria-label="Applications"></div>
       <div id="windows" class="windows" aria-label="Open windows"></div>
       <p class="watermark" aria-hidden="true">InklingOS · 640K</p>
+      <div id="dock" class="dock" role="toolbar" aria-label="Dock"></div>
     </div>
   </main>
+
+  <div id="palette-backdrop" class="palette-backdrop" hidden>
+    <div class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="palette-head">
+        <svg class="mark" viewBox="0 0 13 16" aria-hidden="true"><use href="#mark"/></svg>
+        <span class="palette-title">Command Palette</span>
+      </div>
+      <input id="palette-input" class="palette-input" type="text" placeholder="Type a command…" autocomplete="off" spellcheck="false" aria-label="Filter commands" />
+      <ul id="palette-list" class="palette-list" role="listbox" aria-label="Commands"></ul>
+      <div class="palette-foot" aria-hidden="true"><span>↑↓ navigate</span><span>Enter run</span><span>Esc close</span></div>
+    </div>
+  </div>
 
   <script src="src/engine.js"></script>
   <script src="src/app.js"></script>

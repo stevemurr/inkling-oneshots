@@ -9,7 +9,7 @@
   const APPS = [
     { id: 'terminal', title: 'Terminal', icon: '⌨️', width: 560, height: 400 },
     { id: 'notes', title: 'Sticky Notes', icon: '📝', width: 360, height: 320 },
-    { id: 'about', title: 'About This OS', icon: 'ℹ️', width: 380, height: 470 },
+    { id: 'about', title: 'About This OS', icon: 'ℹ️', width: 380, height: 530 },
   ];
 
   const BOOT_LINES = [
@@ -25,7 +25,7 @@
 
   const DEFAULT_FILES = {
     'readme.txt': 'Welcome to Inkling Retro OS.\n\nThis is a one-shot desktop built entirely in your browser. Try the Terminal app and type "help".',
-    'about.txt': 'Inkling Retro OS v1.0\nA local-first desktop UI, built one-shot-by-one-shot.\nNo server, no accounts — everything lives in this page.',
+    'about.txt': 'Inkling Retro OS v1.1\nA local-first desktop UI, built one-shot-by-one-shot.\nNo server, no accounts — everything lives in this page.',
     'todo.txt': '[ ] Learn the desktop keyboard shortcuts\n[ ] Type "neofetch" in the terminal\n[x] Ship a retro OS in a browser',
   };
 
@@ -71,6 +71,7 @@
       '  neofetch        print system info',
       '  clear           clear the screen',
       '  exit            close the terminal',
+      '  open <app>      open an app (terminal, notes, about)',
     ];
   }
 
@@ -132,6 +133,15 @@
 
       case 'exit':
         return { output: [], close: true };
+
+      case 'open': {
+        const target = (args[0] || '').toLowerCase();
+        const apps = APPS.map((a) => a.id).join(', ');
+        if (!target) return { output: ['open: missing app — try: ' + apps], error: true };
+        const app = APPS.find((a) => a.id === target || a.id.indexOf(target) === 0);
+        if (!app) return { output: ['open: unknown app "' + target + '" (try: ' + apps + ')'], error: true };
+        return { output: ['Opening ' + app.title + '…'], open: app.id };
+      }
 
       default:
         return { output: ['sh: unknown command: "' + cmd + '" (try \'help\')'], error: true };

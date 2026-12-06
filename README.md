@@ -19,7 +19,7 @@ backend, no accounts, all client-side. Hosted on GitHub Pages.
 | [Mail](mail-app/) | Vanilla JS | Local-first inbox — search, star, mark-read, compose to Sent. All local. |
 | [Text Editor](text-editor/) | Vanilla JS | Markdown-first writing surface — split view, live preview, .md export. |
 | [Pocket DAW](daw-app/) | Vanilla JS/Web Audio | Tiny drum machine & step sequencer — 4 instruments, 16-step loops, live tempo. |
-| [Inkling Retro OS](retro-os/) | Vanilla JS | Tiny 80s-Macintosh-style desktop — boot sequence, draggable windowed apps, terminal with a command parser, sticky notes, live menu-bar clock. |
+| [Inkling Retro OS](retro-os/) | Vanilla JS | Tiny 80s-Macintosh-style desktop — boot sequence, lavender desktop with brand pattern, classic menu bar, centered dock, command palette (⌘K), draggable windowed apps, terminal with a command parser, sticky notes, live menu-bar clock, `#<app-id>` deep links. |
 | [CineForge (Video Editor)](video-editor/) | React + Vite | Multi-track video editor — timeline, preview, WebM export. |
 | [Notion Clone](notion-clone/) | React + Vite | Local-first block-based workspace with slash commands + Markdown export. |
 | [Comfy Clone](comfy-clone/) | React + Vite + React Flow | Node-based ComfyUI-style image/video generation (deterministic mock runner). |

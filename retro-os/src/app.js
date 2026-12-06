@@ -21,8 +21,12 @@
   const bootLinesEl = document.getElementById('boot-lines');
   const iconsEl = document.getElementById('icons');
   const windowsEl = document.getElementById('windows');
-  const menuAppsEl = document.getElementById('menu-apps');
   const desktopEl = document.getElementById('desktop');
+  const dockEl = document.getElementById('dock');
+  const dropdownEl = document.getElementById('dropdown');
+  const paletteEl = document.getElementById('palette-backdrop');
+  const paletteInput = document.getElementById('palette-input');
+  const paletteList = document.getElementById('palette-list');
   const windowsRegistry = new Map();
 
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -96,6 +100,60 @@
     if (e.target === desktopEl || e.target === windowsEl || e.target === iconsEl) selectIcon(null);
   });
 
+  /* ---------------- dock ---------------- */
+  function buildDock() {
+    dockEl.innerHTML = '';
+    for (const app of engine.APPS) {
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'dock-cell';
+      cell.dataset.app = app.id;
+      cell.setAttribute('aria-label', 'Open ' + app.title);
+      cell.title = app.title;
+
+      const glyph = document.createElement('span');
+      glyph.className = 'dock-glyph';
+      glyph.setAttribute('aria-hidden', 'true');
+      glyph.textContent = app.icon;
+
+      const label = document.createElement('span');
+      label.className = 'dock-label';
+      label.textContent = app.title;
+
+      const dot = document.createElement('span');
+      dot.className = 'dock-dot';
+      dot.setAttribute('aria-hidden', 'true');
+
+      cell.appendChild(glyph);
+      cell.appendChild(label);
+      cell.appendChild(dot);
+      cell.addEventListener('click', () => onDockClick(app.id));
+      dockEl.appendChild(cell);
+    }
+  }
+
+  function renderDock() {
+    for (const cell of dockEl.querySelectorAll('.dock-cell')) {
+      const id = cell.dataset.app;
+      const w = engine.windowById(state.windows, id);
+      const running = !!w;
+      const minimized = !!(w && w.minimized);
+      const active = running && !minimized && state.activeId === id;
+      cell.classList.toggle('running', running);
+      cell.classList.toggle('active', active);
+      cell.classList.toggle('minimized', minimized);
+      cell.setAttribute('aria-pressed', String(active));
+    }
+  }
+
+  function onDockClick(appId) {
+    const w = engine.windowById(state.windows, appId);
+    if (!w) { openApp(appId); return; }
+    if (w.minimized) { restoreWindow(appId); return; }
+    if (state.activeId === appId) { minimizeWindow(appId); return; }
+    focusWindow(appId);
+  }
+
   /* ---------------- windows ---------------- */
   function createWindowDom(win) {
     const rect = clampWindowSize(win);
@@ -124,12 +182,12 @@
     const btns = document.createElement('span');
     btns.className = 'window-btns';
 
-    const closeBtn = document.createElement('button');
-    closeBtn.className = 'window-btn close';
-    closeBtn.type = 'button';
-    closeBtn.textContent = '✕';
-    closeBtn.title = 'Close';
-    closeBtn.setAttribute('aria-label', 'Close ' + win.title);
+    const minBtn = document.createElement('button');
+    minBtn.className = 'window-btn minimize';
+    minBtn.type = 'button';
+    minBtn.textContent = '−';
+    minBtn.title = 'Minimize';
+    minBtn.setAttribute('aria-label', 'Minimize ' + win.title);
 
     const zoomBtn = document.createElement('button');
     zoomBtn.className = 'window-btn zoom';
@@ -138,11 +196,20 @@
     zoomBtn.title = 'Zoom';
     zoomBtn.setAttribute('aria-label', 'Toggle zoom for ' + win.title);
 
-    closeBtn.addEventListener('click', (e) => { e.stopPropagation(); closeWindow(win.id); });
-    zoomBtn.addEventListener('click', (e) => { e.stopPropagation(); zoomWindow(win.id); });
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'window-btn close';
+    closeBtn.type = 'button';
+    closeBtn.textContent = '✕';
+    closeBtn.title = 'Close';
+    closeBtn.setAttribute('aria-label', 'Close ' + win.title);
 
-    btns.appendChild(closeBtn);
+    minBtn.addEventListener('click', (e) => { e.stopPropagation(); minimizeWindow(win.id); });
+    zoomBtn.addEventListener('click', (e) => { e.stopPropagation(); zoomWindow(win.id); });
+    closeBtn.addEventListener('click', (e) => { e.stopPropagation(); closeWindow(win.id); });
+
+    btns.appendChild(minBtn);
     btns.appendChild(zoomBtn);
+    btns.appendChild(closeBtn);
     titlebar.appendChild(icon);
     titlebar.appendChild(title);
     titlebar.appendChild(btns);
@@ -220,14 +287,14 @@
     state.activeId = id;
     state.windows = engine.bringToFront(state.windows, id);
     applyWindowStyles();
-    renderTaskbar();
+    renderDock();
   }
 
   function applyWindowStyles() {
     for (const w of state.windows) {
       const el = windowsRegistry.get(w.id);
       if (!el) continue;
-      el.classList.toggle('active', state.activeId === w.id);
+      el.classList.toggle('active', state.activeId === w.id && !w.minimized);
       el.style.zIndex = String(w.z);
     }
   }
@@ -235,6 +302,7 @@
   function openApp(appId) {
     const existing = engine.windowById(state.windows, appId);
     if (existing) {
+      if (existing.minimized) { restoreWindow(appId); return; }
       focusWindow(appId);
       return;
     }
@@ -253,14 +321,14 @@
     windowsRegistry.delete(id);
     if (state.activeId === id) {
       state.activeId = null;
-      const remaining = state.windows.slice().sort((a, b) => b.z - a.z)[0];
+      const remaining = state.windows.slice().filter((w) => !w.minimized).sort((a, b) => b.z - a.z)[0];
       if (remaining) {
         state.activeId = remaining.id;
         state.windows = engine.bringToFront(state.windows, remaining.id);
       }
     }
     applyWindowStyles();
-    renderTaskbar();
+    renderDock();
   }
 
   function zoomWindow(id) {
@@ -291,33 +359,296 @@
     applyWindowStyles();
   }
 
-  /* ---------------- menu bar (running apps) ---------------- */
-  function renderTaskbar() {
-    menuAppsEl.innerHTML = '';
+  function minimizeWindow(id) {
+    const w = engine.windowById(state.windows, id);
+    if (!w || w.minimized) return;
+    w.minimized = true;
+    const el = windowsRegistry.get(id);
+    if (el) el.classList.add('minimized');
+    if (state.activeId === id) {
+      state.activeId = null;
+      const next = state.windows.slice().filter((x) => !x.minimized).sort((a, b) => b.z - a.z)[0];
+      if (next) {
+        state.activeId = next.id;
+        state.windows = engine.bringToFront(state.windows, next.id);
+      }
+    }
+    applyWindowStyles();
+    renderDock();
+  }
+
+  function restoreWindow(id) {
+    const w = engine.windowById(state.windows, id);
+    if (!w) return;
+    w.minimized = false;
+    const el = windowsRegistry.get(id);
+    if (el) el.classList.remove('minimized');
+    focusWindow(id);
+  }
+
+  function showAllWindows() {
     for (const w of state.windows) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'menu-app' + (state.activeId === w.id ? ' active' : '');
-      btn.setAttribute('aria-pressed', String(state.activeId === w.id));
-      btn.title = 'Focus ' + w.title;
+      if (w.minimized) {
+        w.minimized = false;
+        const el = windowsRegistry.get(w.id);
+        if (el) el.classList.remove('minimized');
+      }
+    }
+    const top = state.windows.slice().sort((a, b) => b.z - a.z)[0];
+    if (top) focusWindow(top.id);
+    else { applyWindowStyles(); renderDock(); }
+  }
 
-      const glyph = document.createElement('span');
-      glyph.className = 'menu-app-icon';
-      glyph.setAttribute('aria-hidden', 'true');
-      glyph.textContent = w.icon;
+  /* ---------------- menu bar dropdowns -------------- */
+  let openMenuName = null;
 
-      const label = document.createElement('span');
-      label.className = 'menu-app-title';
-      label.textContent = w.title;
-
-      btn.appendChild(glyph);
-      btn.appendChild(label);
-      btn.addEventListener('click', () => focusWindow(w.id));
-      menuAppsEl.appendChild(btn);
+  function closeMenus() {
+    if (!openMenuName) return;
+    openMenuName = null;
+    dropdownEl.hidden = true;
+    dropdownEl.innerHTML = '';
+    for (const t of document.querySelectorAll('.menu-trigger, .menu-brand')) {
+      t.setAttribute('aria-expanded', 'false');
     }
   }
 
-  /* ---------------- clock ---------------- */
+  function buildDropdown(name, trigger) {
+    const defs = MENU_DEFS[name] || [];
+    dropdownEl.innerHTML = '';
+    dropdownEl.setAttribute('role', 'menu');
+    dropdownEl.setAttribute('aria-label', 'Menu ' + name);
+
+    for (const def of defs) {
+      if (def.type === 'sep') {
+        const sep = document.createElement('div');
+        sep.className = 'dropdown-sep';
+        dropdownEl.appendChild(sep);
+        continue;
+      }
+      const item = def.href ? document.createElement('a') : document.createElement('button');
+      item.className = 'dropdown-item';
+      item.setAttribute('role', 'menuitem');
+      if (def.href) { item.href = def.href; }
+      else {
+        item.type = 'button';
+        item.addEventListener('click', () => { closeMenus(); def.run && def.run(); });
+      }
+      const label = document.createElement('span');
+      label.textContent = def.label;
+      item.appendChild(label);
+      if (def.hint) {
+        const hint = document.createElement('span');
+        hint.className = 'dropdown-hint';
+        hint.textContent = def.hint;
+        item.appendChild(hint);
+      }
+      dropdownEl.appendChild(item);
+    }
+
+    dropdownEl.hidden = false;
+    const rect = trigger.getBoundingClientRect();
+    dropdownEl.style.left = '0px'; // settle before measuring
+    const dropW = dropdownEl.offsetWidth;
+    const left = Math.max(8, Math.min(rect.left, window.innerWidth - dropW - 8));
+    dropdownEl.style.left = left + 'px';
+    dropdownEl.style.top = (rect.bottom + 4) + 'px';
+  }
+
+  function openMenu(name, trigger) {
+    openMenuName = name;
+    buildDropdown(name, trigger);
+    for (const t of document.querySelectorAll('.menu-trigger, .menu-brand')) {
+      t.setAttribute('aria-expanded', String(t.dataset.menu === name));
+    }
+  }
+
+  function toggleMenu(name, trigger) {
+    if (openMenuName === name) closeMenus();
+    else openMenu(name, trigger);
+  }
+
+  const MENU_DEFS = {
+    about: [
+      { id: 'about', label: 'About This OS', run: () => openApp('about') },
+      { id: 'palette', label: 'Command Palette', hint: 'Ctrl K', run: () => openPalette() },
+      { id: 'all-demos', label: 'All Demos', hint: '↗', href: '../' },
+      { type: 'sep' },
+      { id: 'reload', label: 'Reload Desktop', run: () => location.reload() },
+    ],
+    window: [
+      { id: 'zoom', label: 'Zoom Window', run: () => { if (state.activeId) zoomWindow(state.activeId); } },
+      { id: 'minimize', label: 'Minimize Window', run: () => { if (state.activeId) minimizeWindow(state.activeId); } },
+      { id: 'close', label: 'Close Window', run: () => { if (state.activeId) closeWindow(state.activeId); } },
+      { type: 'sep' },
+      { id: 'minimize-all', label: 'Minimize All Windows', run: () => { for (const w of state.windows.slice()) if (!w.minimized) minimizeWindow(w.id); } },
+      { id: 'close-all', label: 'Close All Windows', run: () => { for (const w of state.windows.slice()) closeWindow(w.id); } },
+    ],
+    help: [
+      { id: 'palette-help', label: 'Command Palette', hint: 'Ctrl K', run: () => openPalette() },
+      { id: 'about-help', label: 'About This OS', run: () => openApp('about') },
+    ],
+  };
+
+  function initMenus() {
+    for (const trigger of document.querySelectorAll('.menu-trigger, .menu-brand')) {
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleMenu(trigger.dataset.menu, trigger);
+      });
+      trigger.addEventListener('mouseenter', () => {
+        if (openMenuName && openMenuName !== trigger.dataset.menu) openMenu(trigger.dataset.menu, trigger);
+      });
+    }
+    document.addEventListener('pointerdown', (e) => {
+      if (!e.target.closest('.dropdown') && !e.target.closest('.menu-trigger') && !e.target.closest('.menu-brand')) closeMenus();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMenus();
+    });
+  }
+
+  /* ---------------- command palette -------------- */
+  let paletteOpen = false;
+  let paletteItems = [];
+  let paletteIndex = 0;
+
+  function paletteCommands() {
+    return [
+      { id: 'open-terminal', label: 'Open Terminal', tag: 'App', run: () => openApp('terminal') },
+      { id: 'open-notes', label: 'Open Sticky Notes', tag: 'App', run: () => openApp('notes') },
+      { id: 'open-about', label: 'Open About This OS', tag: 'App', run: () => openApp('about') },
+      { id: 'show-all', label: 'Show All Windows', tag: 'Window', run: () => showAllWindows() },
+      { id: 'zoom', label: 'Zoom Focused Window', tag: 'Window', run: () => { if (state.activeId) zoomWindow(state.activeId); } },
+      { id: 'minimize', label: 'Minimize Focused Window', tag: 'Window', run: () => { if (state.activeId) minimizeWindow(state.activeId); } },
+      { id: 'minimize-all', label: 'Minimize All Windows', tag: 'Window', run: () => { for (const w of state.windows.slice()) if (!w.minimized) minimizeWindow(w.id); } },
+      { id: 'close-all', label: 'Close All Windows', tag: 'Window', run: () => { for (const w of state.windows.slice()) closeWindow(w.id); } },
+      { id: 'reload', label: 'Reload Desktop', tag: 'System', run: () => location.reload() },
+    ];
+  }
+
+  function filteredCommands() {
+    const q = paletteInput.value.trim().toLowerCase();
+    const all = paletteCommands();
+    if (!q) return all;
+    return all.filter((c) => c.label.toLowerCase().includes(q));
+  }
+
+  function highlightPalette() {
+    const els = paletteList.querySelectorAll('.palette-item');
+    els.forEach((el, i) => {
+      const sel = i === paletteIndex;
+      el.classList.toggle('selected', sel);
+      el.setAttribute('aria-selected', String(sel));
+      if (sel) el.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  function renderPalette() {
+    const items = filteredCommands();
+    paletteItems = items;
+    if (paletteIndex >= items.length) paletteIndex = Math.max(0, items.length - 1);
+    paletteList.innerHTML = '';
+    if (!items.length) {
+      const li = document.createElement('li');
+      li.className = 'palette-empty';
+      li.textContent = 'No commands match “' + paletteInput.value.trim() + '”';
+      paletteList.appendChild(li);
+      return;
+    }
+    items.forEach((cmd, i) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'palette-item' + (i === paletteIndex ? ' selected' : '');
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', String(i === paletteIndex));
+      const label = document.createElement('span');
+      label.textContent = cmd.label;
+      const tag = document.createElement('span');
+      tag.className = 'palette-tag';
+      tag.textContent = cmd.tag;
+      btn.appendChild(label);
+      btn.appendChild(tag);
+      btn.addEventListener('click', () => runPaletteCommand(cmd));
+      btn.addEventListener('mousemove', () => {
+        if (paletteIndex !== i) { paletteIndex = i; highlightPalette(); }
+      });
+      li.appendChild(btn);
+      paletteList.appendChild(li);
+    });
+  }
+
+  function runPaletteCommand(cmd) {
+    closePalette();
+    requestAnimationFrame(() => cmd.run());
+  }
+
+  function openPalette() {
+    paletteOpen = true;
+    paletteEl.hidden = false;
+    paletteInput.value = '';
+    paletteIndex = 0;
+    renderPalette();
+    paletteInput.focus();
+  }
+
+  function closePalette() {
+    if (!paletteOpen) return;
+    paletteOpen = false;
+    paletteEl.hidden = true;
+    paletteInput.blur();
+  }
+
+  function togglePalette() {
+    if (paletteOpen) closePalette();
+    else openPalette();
+  }
+
+  function initPalette() {
+    const trigger = document.getElementById('palette-trigger');
+    trigger.addEventListener('click', (e) => { e.stopPropagation(); togglePalette(); });
+
+    paletteEl.addEventListener('pointerdown', (e) => {
+      if (e.target === paletteEl) closePalette();
+    });
+
+    paletteInput.addEventListener('input', () => {
+      paletteIndex = 0;
+      renderPalette();
+    });
+
+    paletteInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (!paletteItems.length) return;
+        paletteIndex = (paletteIndex + 1) % paletteItems.length;
+        highlightPalette();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!paletteItems.length) return;
+        paletteIndex = (paletteIndex - 1 + paletteItems.length) % paletteItems.length;
+        highlightPalette();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const cmd = paletteItems[paletteIndex];
+        if (cmd) runPaletteCommand(cmd);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closePalette();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        togglePalette();
+      } else if (e.key === 'Escape') {
+        closePalette();
+      }
+    });
+  }
+
+  /* ---------------- menu bar clock -------------- */
   function renderClock() {
     const d = new Date();
     const h12 = d.getHours() % 12 || 12;
@@ -328,7 +659,7 @@
       h12 + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + ampm;
   }
 
-  /* ---------------- bodies ---------------- */
+  /* ---------------- bodies -------------------- */
   function buildBody(win) {
     if (win.appId === 'terminal') return buildTerminalBody(win);
     if (win.appId === 'notes') return buildNotesBody(win);
@@ -399,7 +730,7 @@
       }
     });
 
-    printLine(history, 'Inkling Retro OS v1.0 — type "help" for commands.');
+    printLine(history, 'Inkling Retro OS v1.1 — type "help" for commands.');
     printLine(history, '');
 
     wrap.appendChild(history);
@@ -437,6 +768,7 @@
     for (const outLine of result.output) printLine(history, outLine, cls);
 
     if (result.close) closeWindow('terminal');
+    if (result.open) openApp(result.open);
   }
 
   function buildNotesBody(win) {
@@ -483,7 +815,7 @@
     const ascii = [
       '╔═══════════════════════╗',
       '║   INKLING RETRO OS    ║',
-      '║      one-shot v1.0    ║',
+      '║      one-shot v1.1    ║',
       '╚═══════════════════════╝',
     ].join('\n');
 
@@ -492,6 +824,7 @@
       ['Shell', 'ksh-v2'],
       ['Memory', '640K (simulated)'],
       ['Storage', 'localStorage (notes)'],
+      ['Keys', '⌘K palette'],
       ['Built', clockStamp()],
     ];
 
@@ -502,17 +835,28 @@
     wrap.innerHTML =
       '<pre class="ascii">' + escapeHtml(ascii) + '</pre>' +
       '<h2>Inkling Retro OS</h2>' +
-      '<p>A retro desktop that runs entirely in your browser — 80s Macintosh look, boot sequence, draggable windows, a tiny terminal and sticky notes. No server, no accounts.</p>' +
+      '<p>A retro desktop that runs entirely in your browser — classic 80s Macintosh look, boot sequence, windowed apps, a centered dock, a command palette, a terminal and sticky notes. No server, no accounts.</p>' +
       '<dl class="about-kv">' + kvRows + '</dl>' +
       '<div class="about-back"><a href="../">← All demos</a></div>';
     return wrap;
   }
 
+  /* ---------------- finder button -------------- */
+  function initFinder() {
+    const finderBtn = document.getElementById('finder-btn');
+    if (finderBtn) finderBtn.addEventListener('click', () => showAllWindows());
+  }
+
   /* ---------------- boot / init ---------------- */
   runBoot();
   buildIcons();
+  buildDock();
+  initMenus();
+  initPalette();
+  initFinder();
   renderClock();
   setInterval(renderClock, 1000);
+  renderDock();
 
   document.addEventListener('visibilitychange', () => renderClock());
 
@@ -520,6 +864,7 @@
   function initFromHash() {
     const h = (location.hash || '').replace(/^#/, '').trim().toLowerCase();
     if (!h) return;
+    if (h === 'palette' || h === 'cmd' || h === 'launcher') { dismissBoot(); openPalette(); return; }
     const app = engine.APPS.find((a) => a.id === h);
     if (!app) return;
     dismissBoot();
