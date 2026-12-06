@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Tetris — Neon Clone</title>
+<meta name="description" content="A dependency-free Tetris clone — neon visuals, ghost piece, hold, next queue." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%230a0e1a'/%3E%3Crect x='13' y='13' width='13' height='13' rx='3' fill='%2322d3ee'/%3E%3Crect x='31' y='13' width='13' height='13' rx='3' fill='%23c084fc'/%3E%3Crect x='31' y='31' width='13' height='13' rx='3' fill='%23facc15'/%3E%3Crect x='13' y='31' width='13' height='13' rx='3' fill='%234ade80'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<div class="background-orb orb-1" aria-hidden="true"></div>
+<div class="background-orb orb-2" aria-hidden="true"></div>
+<div class="background-orb orb-3" aria-hidden="true"></div>
+
+<main class="app">
+  <header class="brand">
+    <span class="brand-mark" aria-hidden="true">▦</span>
+    <h1>TETRIS</h1>
+    <p class="tagline">Neon · Stack · Survive</p>
+  </header>
+
+  <div class="stage">
+    <aside class="side-panel left-panel">
+      <div class="card card-hold">
+        <h2 class="card-title">Hold <kbd class="title-key">C</kbd></h2>
+        <div class="slot">
+          <canvas id="holdCanvas" width="112" height="66" aria-label="Hold piece"></canvas>
+        </div>
+      </div>
+
+      <div class="card stats-card">
+        <h2 class="card-title">Stats</h2>
+        <dl>
+          <div class="stat"><dt>Score</dt><dd id="scoreVal">0</dd></div>
+          <div class="stat"><dt>Lines</dt><dd id="linesVal">0</dd></div>
+          <div class="stat"><dt>Level</dt><dd id="levelVal">1</dd></div>
+          <div class="stat"><dt>Best</dt><dd id="highVal">0</dd></div>
+        </dl>
+      </div>
+    </aside>
+
+    <section class="board-wrap">
+      <div class="board-frame">
+        <canvas id="boardCanvas" width="300" height="600" aria-label="Tetris board"></canvas>
+        <div class="clear-toast" id="clearToast" aria-live="polite"></div>
+      </div>
+
+      <div class="overlay overlay-menu" id="menuOverlay">
+        <div class="overlay-card">
+          <div class="overlay-glyph" aria-hidden="true">▦</div>
+          <h2>Tetris</h2>
+          <p>Stack the blocks, clear the lines, outrun the stack.</p>
+          <button class="btn primary" id="startBtn">Start game</button>
+          <p class="overlay-hint">or press <kbd>Enter</kbd></p>
+        </div>
+      </div>
+
+      <div class="overlay overlay-pause" id="pauseOverlay" hidden>
+        <div class="overlay-card">
+          <div class="overlay-glyph" aria-hidden="true">❚❚</div>
+          <h2>Paused</h2>
+          <p>Press <kbd>P</kbd> to resume</p>
+          <button class="btn primary" id="resumeBtn">Resume</button>
+          <button class="btn ghost" id="restartPauseBtn">Restart</button>
+        </div>
+      </div>
+
+      <div class="overlay overlay-over" id="overOverlay" hidden>
+        <div class="overlay-card">
+          <div class="overlay-glyph" aria-hidden="true">▦</div>
+          <h2>Game over</h2>
+          <p id="finalStats">Score 0 · Lines 0 · Level 1</p>
+          <p class="new-record" id="newRecordBadge" hidden>New high score</p>
+          <button class="btn primary" id="restartBtn">Play again</button>
+          <button class="btn ghost" id="menuBtn">Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side-panel right-panel">
+      <div class="card card-next">
+        <h2 class="card-title">Next</h2>
+        <div class="next-slots" id="nextSlots">
+          <div class="next-slot"><canvas class="next-canvas" width="72" height="44"></canvas></div>
+          <div class="next-slot"><canvas class="next-canvas" width="72" height="44"></canvas></div>
+          <div class="next-slot"><canvas class="next-canvas" width="72" height="44"></canvas></div>
+          <div class="next-slot"><canvas class="next-canvas" width="72" height="44"></canvas></div>
+          <div class="next-slot"><canvas class="next-canvas" width="72" height="44"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card card-hint">
+        <h2 class="card-title">Controls</h2>
+        <ul class="hint-list">
+          <li><span><kbd>←</kbd><kbd>→</kbd></span><em>Move</em></li>
+          <li><span><kbd>↑</kbd></span><em>Rotate</em></li>
+          <li><span><kbd>Z</kbd><kbd>X</kbd></span><em>Rotate CCW / CW</em></li>
+          <li><span><kbd>↓</kbd></span><em>Soft drop</em></li>
+          <li><span><kbd>Space</kbd></span><em>Hard drop</em></li>
+          <li><span><kbd>C</kbd></span><em>Hold</em></li>
+          <li><span><kbd>P</kbd></span><em>Pause</em></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <div class="touch-controls" id="touchControls" aria-hidden="false">
+    <div class="touch-row">
+      <button class="touch-btn touch-btn-sm" data-action="rotateCCW" aria-label="Rotate counter-clockwise">⟲</button>
+      <button class="touch-btn touch-btn-sm" data-action="rotateCW" aria-label="Rotate clockwise">⟳</button>
+      <button class="touch-btn touch-btn-sm" data-action="hold" aria-label="Hold piece">H</button>
+    </div>
+    <div class="touch-row">
+      <button class="touch-btn" data-action="left" aria-label="Move left">◀</button>
+      <button class="touch-btn" data-action="down" aria-label="Soft drop">▼</button>
+      <button class="touch-btn" data-action="right" aria-label="Move right">▶</button>
+    </div>
+    <div class="touch-row">
+      <button class="touch-btn touch-btn-wide" data-action="hardDrop" aria-label="Hard drop">⤓&nbsp; Hard drop</button>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">Built with HTML · CSS · Canvas — zero dependencies</footer>
+
+<script src="js/engine.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
