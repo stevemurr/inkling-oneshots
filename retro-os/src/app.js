@@ -6,6 +6,11 @@
   const BOOT_LINE_DELAY = 170;
   const MAX_NOTES_CHARS = 4000;
 
+  /* ---------------- platform-aware shortcut label ---------------- */
+  const IS_MAC = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || '');
+  const PALETTE_HINT = IS_MAC ? '⌘K' : 'Ctrl+K';
+  const SHORTCUT_HINT = IS_MAC ? '⌘K palette' : 'Ctrl+K palette';
+
   /* ---------------- state ---------------- */
   const state = {
     windows: [],                   // open windows
@@ -230,7 +235,6 @@
       const input = card.querySelector('.term-input input');
       if (input) input.focus({ preventScroll: true });
     }
-
     return card;
   }
 
@@ -470,7 +474,7 @@
   const MENU_DEFS = {
     about: [
       { id: 'about', label: 'About This OS', run: () => openApp('about') },
-      { id: 'palette', label: 'Command Palette', hint: 'Ctrl K', run: () => openPalette() },
+      { id: 'palette', label: 'Command Palette', hint: PALETTE_HINT, run: () => openPalette() },
       { id: 'all-demos', label: 'All Demos', hint: '↗', href: '../' },
       { type: 'sep' },
       { id: 'reload', label: 'Reload Desktop', run: () => location.reload() },
@@ -484,7 +488,7 @@
       { id: 'close-all', label: 'Close All Windows', run: () => { for (const w of state.windows.slice()) closeWindow(w.id); } },
     ],
     help: [
-      { id: 'palette-help', label: 'Command Palette', hint: 'Ctrl K', run: () => openPalette() },
+      { id: 'palette-help', label: 'Command Palette', hint: PALETTE_HINT, run: () => openPalette() },
       { id: 'about-help', label: 'About This OS', run: () => openApp('about') },
     ],
   };
@@ -606,6 +610,9 @@
 
   function initPalette() {
     const trigger = document.getElementById('palette-trigger');
+    trigger.textContent = PALETTE_HINT;
+    trigger.title = 'Open command palette (' + PALETTE_HINT + ')';
+    trigger.setAttribute('aria-label', 'Open command palette (' + PALETTE_HINT + ')');
     trigger.addEventListener('click', (e) => { e.stopPropagation(); togglePalette(); });
 
     paletteEl.addEventListener('pointerdown', (e) => {
@@ -804,7 +811,8 @@
   function loadNotes() {
     try {
       const raw = localStorage.getItem(NOTES_KEY);
-      return raw == null ? '' : raw;
+      if (raw == null) return '';
+      return raw.trim() ? raw : ''; // ignore whitespace-only junk
     } catch (_) { return ''; }
   }
 
@@ -824,7 +832,7 @@
       ['Shell', 'ksh-v2'],
       ['Memory', '640K (simulated)'],
       ['Storage', 'localStorage (notes)'],
-      ['Keys', '⌘K palette'],
+      ['Keys', SHORTCUT_HINT],
       ['Built', clockStamp()],
     ];
 
@@ -873,4 +881,6 @@
     if (tile) selectIcon(tile);
   }
   initFromHash();
+  // React to hash edits too (e.g. the address bar or a pasted link)
+  window.addEventListener('hashchange', initFromHash);
 })();
