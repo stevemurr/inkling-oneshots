@@ -515,4 +515,17 @@
   setInterval(renderClock, 1000);
 
   document.addEventListener('visibilitychange', () => renderClock());
+
+  // Deep link: opening the URL with #<app-id> boots straight into that app
+  function initFromHash() {
+    const h = (location.hash || '').replace(/^#/, '').trim().toLowerCase();
+    if (!h) return;
+    const app = engine.APPS.find((a) => a.id === h);
+    if (!app) return;
+    dismissBoot();
+    openApp(app.id);
+    const tile = iconsEl.querySelector('.icon-tile[data-app="' + app.id + '"]');
+    if (tile) selectIcon(tile);
+  }
+  initFromHash();
 })();

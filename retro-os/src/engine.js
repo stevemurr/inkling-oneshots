@@ -9,7 +9,7 @@
   const APPS = [
     { id: 'terminal', title: 'Terminal', icon: '⌨️', width: 560, height: 400 },
     { id: 'notes', title: 'Sticky Notes', icon: '📝', width: 360, height: 320 },
-    { id: 'about', title: 'About This OS', icon: 'ℹ️', width: 380, height: 340 },
+    { id: 'about', title: 'About This OS', icon: 'ℹ️', width: 380, height: 470 },
   ];
 
   const BOOT_LINES = [
@@ -151,10 +151,12 @@
     );
   }
 
-  // Deterministic cascade position for the n-th window opened this session
+  // Deterministic cascade position for the n-th window opened this session.
+  // Starts right of the desktop icon column (icons span x:20..~102) so an
+  // opened window never covers the icons.
   function nextOpenPos(openCount) {
     const offset = (openCount % 5) * 26;
-    return { x: 36 + offset, y: 30 + offset };
+    return { x: 116 + offset, y: 30 + offset };
   }
 
   function windowById(windows, id) {
