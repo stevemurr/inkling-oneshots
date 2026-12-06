@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Pocket DAW — One-Shot App</title>
+  <meta name="description" content="A tiny local-first drum machine and step sequencer — 4 instruments, 16-step patterns, live tempo. All sound synthesized in your browser." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Cpath d='M10 44 L22 44 L27 22 L34 54 L41 30 L48 44 L54 44' fill='none' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="site-head">
+      <p class="kicker">One-shot app</p>
+      <h1>Pocket DAW</h1>
+      <p class="tagline">A tiny drum machine &amp; step sequencer — 4 instruments, 16 steps, one loop. All sound synthesized in your browser.</p>
+    </header>
+
+    <section class="transport card" aria-label="Transport">
+      <button id="play-btn" class="play-btn" type="button">▶ Play</button>
+      <div class="transport-read" aria-hidden="true">
+        <span id="step-read" class="step-read">Step —/16</span>
+        <span id="loop-read" class="loop-read">0:00 loop</span>
+      </div>
+      <label class="bpm-control">
+        <span class="ctrl-label">BPM</span>
+        <input id="bpm-slider" type="range" min="40" max="240" step="1" value="100" />
+        <span id="bpm-read" class="bpm-read">100</span>
+      </label>
+      <button id="metronome-btn" class="btn ghost-btn toggle" type="button" aria-pressed="true">◦ Tick</button>
+      <label class="volume-control">
+        <span class="ctrl-label">Master</span>
+        <input id="master-slider" type="range" min="0" max="1" step="0.01" value="0.7" />
+        <span id="master-read" class="volume-read">70%</span>
+      </label>
+    </section>
+
+    <section id="ruler" class="ruler" aria-hidden="true"></section>
+
+    <section id="tracks" class="tracks" aria-label="Tracks"></section>
+
+    <footer class="site-foot">
+      <p><a class="back-link" href="../">← All demos</a></p>
+      <p class="meta">Space to play/stop · click cells to toggle · right side reveals synth pitch — all stored locally</p>
+    </footer>
+  </main>
+
+  <script src="src/engine.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
